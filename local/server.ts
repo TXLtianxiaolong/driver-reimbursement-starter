@@ -13,9 +13,9 @@ const staticHeaders = {
   "x-content-type-options": "nosniff",
 };
 
-async function readAsset(filename: string): Promise<Uint8Array<ArrayBuffer>> {
+async function readBundle(): Promise<Uint8Array<ArrayBuffer>> {
   try {
-    return await Deno.readFile(new URL(`../local-dist/${filename}`, import.meta.url));
+    return await Deno.readFile(new URL("../local-dist/assets/app.js", import.meta.url));
   } catch {
     throw new Error("请先从项目根目录运行 deno task build。");
   }
@@ -28,7 +28,10 @@ async function main(): Promise<void> {
   }
   const origin = `http://127.0.0.1:${port}`;
   const allowedOrigins = new Set([origin, `http://localhost:${port}`]);
-  const [page, bundle] = await Promise.all([readAsset("index.html"), readAsset("assets/app.js")]);
+  const [page, bundle] = await Promise.all([
+    Deno.readFile(new URL("../frontend/index.html", import.meta.url)),
+    readBundle(),
+  ]);
   await initializeLocalFiles();
   try {
     await migrate();
