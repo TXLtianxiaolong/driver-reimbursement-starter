@@ -1,0 +1,184 @@
+import { Buffer } from "node:buffer";
+import { join, resolve } from "node:path";
+import sharp from "sharp";
+import { db, type Tx } from "./db.ts";
+import { HttpError, json, readBody } from "./http.ts";
+import { currentUser } from "./session.ts";
+
+const route = "/api/attachments";
+const sizeLimit = 10 * 1024 * 1024;
+const pixelLimit = 40_000_000;
+const formats = new Map([["image/jpeg", "jpeg"], ["image/png", "png"], [
+  "image/webp",
+  "webp",
+]]);
+const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const privateHeaders = {
+  "cache-control": "private, no-store",
+  "x-content-type-options": "nosniff",
+};
+
+export interface Attachment {
+  id: string;
+  filename: string;
+  contentType: string;
+  size: number;
+}
+
+let uploadDirectory: string;
+
+export async function initializeLocalFiles(): Promise<void> {
+  const directory = resolve(
+    Deno.env.get("APP_UPLOAD_DIR")?.trim() || ".local-data/receipts",
+  );
+  await Deno.mkdir(directory, { recursive: true, mode: 0o700 });
+  uploadDirectory = directory;
+}
+
+export function findOwnedAttachment(
+  connection: Tx,
+  subject: string,
+  id: string,
+) {
+  if (!uuid.test(id)) return Promise.resolve(null);
+  return connection.queryOne<Attachment>(
+    `select id, filename, content_type as "contentType", size
+       from local_receipt_attachments where id = $1 and owner_subject = $2`,
+    [id, subject],
+  );
+}
+
+function filenameFrom(request: Request): string {
+  let filename: string;
+  try {
+    filename = decodeURIComponent(request.headers.get("x-filename") ?? "")
+      .trim();
+  } catch {
+    throw new HttpError(400, "票据文件名编码不正确。");
+  }
+  if (!filename || filename.length > 160 || /[\p{Cc}/\\]/u.test(filename)) {
+    throw new HttpError(400, "请输入 1 到 160 个字符的有效票据文件名。");
+  }
+  return filename;
+}
+
+async function verifyImage(
+  bytes: Uint8Array,
+  expectedFormat: string,
+): Promise<void> {
+  try {
+    const image = sharp(Buffer.from(bytes), {
+      failOn: "warning",
+      limitInputPixels: pixelLimit,
+    });
+    const { format, width, height, pages } = await image.metadata();
+    if (
+      format !== expectedFormat || !width || !height ||
+      width * height > pixelLimit ||
+      (pages ?? 1) !== 1
+    ) {
+      throw new Error("Invalid image metadata");
+    }
+    // Decode the pixels to check for truncated files with intact headers.
+    await image.resize(1, 1).png().toBuffer();
+  } catch {
+    throw new HttpError(415, "照片格式无效或图片不完整，请重新选择照片。");
+  }
+}
+
+async function removeFile(path: string): Promise<void> {
+  try {
+    await Deno.remove(path);
+  } catch (error) {
+    if (!(error instanceof Deno.errors.NotFound)) {
+      console.warn("票据文件清理失败。");
+    }
+  }
+}
+
+async function upload(request: Request, subject: string): Promise<Response> {
+  const contentType = request.headers.get("content-type")?.trim().toLowerCase() ?? "";
+  const expectedFormat = formats.get(contentType);
+  if (!expectedFormat) {
+    throw new HttpError(415, "请上传 JPEG、PNG 或 WebP 票据照片。");
+  }
+  const filename = filenameFrom(request);
+  const bytes = await readBody(request, sizeLimit);
+  if (bytes.byteLength === 0) throw new HttpError(400, "票据照片不能为空。");
+  await verifyImage(bytes, expectedFormat);
+
+  const id = crypto.randomUUID();
+  const path = join(uploadDirectory, id);
+  const temporary = await Deno.makeTempFile({
+    dir: uploadDirectory,
+    prefix: ".upload-",
+  });
+  try {
+    await Deno.writeFile(temporary, bytes);
+    await Deno.rename(temporary, path);
+    try {
+      await db().query(
+        `insert into local_receipt_attachments (id, owner_subject, filename, content_type, size)
+         values ($1, $2, $3, $4, $5)`,
+        [id, subject, filename, contentType, bytes.byteLength],
+      );
+    } catch (error) {
+      await removeFile(path);
+      throw error;
+    }
+  } finally {
+    await removeFile(temporary);
+  }
+
+  return json(
+    { id, filename, contentType, size: bytes.byteLength } satisfies Attachment,
+    201,
+  );
+}
+
+async function preview(id: string, subject: string): Promise<Response> {
+  const attachment = await findOwnedAttachment(db(), subject, id);
+  if (!attachment) throw new HttpError(404, "票据不存在或无权查看。");
+  try {
+    const path = join(uploadDirectory, attachment.id);
+    const info = await Deno.lstat(path);
+    if (!info.isFile || info.size !== attachment.size) {
+      throw new HttpError(404, "票据原件不可用。");
+    }
+    const encodedName = encodeURIComponent(attachment.filename).replace(
+      /['()*]/g,
+      (match) => `%${match.charCodeAt(0).toString(16).toUpperCase()}`,
+    );
+    const file = await Deno.open(path);
+    return new Response(file.readable, {
+      headers: {
+        ...privateHeaders,
+        "content-type": attachment.contentType,
+        "content-length": String(attachment.size),
+        "content-disposition": `inline; filename*=UTF-8''${encodedName}`,
+      },
+    });
+  } catch (error) {
+    if (error instanceof Deno.errors.NotFound) {
+      throw new HttpError(404, "票据原件不可用。");
+    }
+    throw error;
+  }
+}
+
+export async function handleLocalFiles(
+  request: Request,
+): Promise<Response | null> {
+  const path = new URL(request.url).pathname;
+  if (path !== route && !path.startsWith(`${route}/`)) return null;
+  const subject = currentUser(request)?.subject;
+  if (!subject) throw new HttpError(401, "请先登录。");
+
+  const method = path === route ? "POST" : "GET";
+  if (request.method !== method) {
+    return json({ error: `请使用 ${method} 请求。` }, 405, { allow: method });
+  }
+  return path === route
+    ? await upload(request, subject)
+    : await preview(path.slice(route.length + 1), subject);
+}

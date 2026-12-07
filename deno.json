@@ -1,0 +1,30 @@
+{
+  "nodeModulesDir": "none",
+  "imports": {
+    "@db/postgres": "jsr:@db/postgres@0.19.5",
+    "@luca/esbuild-deno-loader": "jsr:@luca/esbuild-deno-loader@0.11.1",
+    "@types/react": "npm:@types/react@18.3.12",
+    "@types/react-dom": "npm:@types/react-dom@18.3.1",
+    "esbuild": "npm:esbuild@0.25.10",
+    "react": "npm:react@18.3.1",
+    "react/jsx-runtime": "npm:react@18.3.1/jsx-runtime",
+    "react-dom/client": "npm:react-dom@18.3.1/client",
+    "sharp": "npm:sharp@0.34.5"
+  },
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+    "jsxImportSourceTypes": "@types/react",
+    "lib": ["deno.ns", "dom", "dom.iterable", "esnext"]
+  },
+  "tasks": {
+    "build": "deno run -A local/build.ts",
+    "start": "deno run --env-file=.env.local --allow-env --allow-net --allow-read --allow-write --allow-ffi local/server.ts",
+    "check": "deno lint && deno check local/server.ts local/build.ts frontend/src/main.tsx"
+  },
+  "fmt": {
+    "lineWidth": 100,
+    "exclude": ["**/*.md"]
+  },
+  "exclude": ["local-dist", ".local-data"]
+}

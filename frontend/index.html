@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <link
+      rel="icon"
+      href="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+    />
+    <title>司机垫付费用报销</title>
+    <style>
+      :root {
+        font: 16px/1.55 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+        color: #142a34;
+        background: #f2f6f7;
+        --muted: #4e626a;
+        --line: #d8e2e4;
+        --accent: #136759;
+        --accent-hover: #0e5146;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      body, h1, h2, p, pre {
+        margin: 0;
+      }
+      button, input, textarea {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.65;
+      }
+      :focus-visible {
+        outline: 3px solid #197660;
+        outline-offset: 3px;
+      }
+      h1 {
+        font-size: clamp(1.12rem, 3vw, 1.45rem);
+      }
+      h2 {
+        margin-bottom: 12px;
+        font-size: 1.3rem;
+      }
+      .shell {
+        width: min(calc(100% - 36px), 920px);
+        margin-inline: auto;
+      }
+
+      .app-header {
+        color: #fff;
+        background: #153c41;
+      }
+      .header-content, .account {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .header-content {
+        padding-block: 17px;
+        min-height: 70px;
+      }
+      .account {
+        font-size: 0.92rem;
+      }
+
+      button {
+        min-height: 40px;
+        padding: 7px 13px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        color: inherit;
+      }
+
+      .account button {
+        border-color: #779296;
+        background: transparent;
+      }
+
+      .account button:hover {
+        background: #244d51;
+      }
+      .main-content {
+        padding-block: 30px 50px;
+      }
+      .navigation {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-bottom: 18px;
+      }
+      .navigation button:hover {
+        background: #edf6f2;
+      }
+      .navigation button[aria-current] {
+        border-color: #8ebbb1;
+        background: #e0f0ec;
+        color: #145449;
+        font-weight: 650;
+      }
+
+      .panel {
+        padding: clamp(18px, 4vw, 32px);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 2px 4px #122b3407;
+      }
+
+      .login {
+        max-width: 420px;
+        margin: 24px auto;
+      }
+      .form {
+        display: grid;
+        gap: 15px;
+        margin-top: 12px;
+        align-content: start;
+      }
+      .form label {
+        display: grid;
+        gap: 6px;
+        font-weight: 600;
+      }
+      .form input, .form textarea {
+        display: block;
+        width: 100%;
+        padding: 9px 11px;
+        border: 1px solid #b7c8ce;
+        border-radius: 8px;
+        font-weight: 400;
+        color: inherit;
+        background: #fff;
+      }
+
+      .form input[type="file"] {
+        padding: 6px;
+      }
+      .form input::file-selector-button {
+        margin-right: 8px;
+        padding: 4px 8px;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        color: inherit;
+        background: #f2f6f7;
+        font: inherit;
+      }
+
+      .form textarea {
+        resize: vertical;
+      }
+      .primary {
+        justify-self: start;
+        color: #fff;
+        background: var(--accent);
+        border-color: transparent;
+      }
+      .primary:hover:not(:disabled) {
+        background: var(--accent-hover);
+      }
+      .login .primary {
+        margin-top: 5px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .file-hint {
+        font-size: 0.88rem;
+        margin-top: -8px;
+      }
+      .notice, .error {
+        padding: 9px 12px;
+        border-radius: 7px;
+      }
+      .notice {
+        color: #315e56;
+        background: #eaf4f1;
+      }
+      .error {
+        color: #912434;
+        background: #fcebf0;
+        margin-bottom: 10px;
+      }
+
+      .check-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 18px;
+      }
+
+      .check-card {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 16px;
+        margin: 0;
+      }
+      pre {
+        max-height: 400px;
+        overflow: auto;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        background: #122d33;
+        color: #e4f4ee;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 0.88rem;
+      }
+
+      @media (max-width: 650px) {
+        .check-grid {
+          grid-template-columns: 1fr;
+        }
+        .main-content {
+          padding-top: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
