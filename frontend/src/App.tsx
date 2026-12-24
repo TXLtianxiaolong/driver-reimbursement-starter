@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { describeError, loadViewer, logout, onSessionExpired, type Viewer } from "./api.ts";
 import { LocalLogin } from "./LocalLogin.tsx";
-import { RecognitionCheck } from "./RecognitionCheck.tsx";
+import { Brand, Icon } from "./Visuals.tsx";
+import { Claims } from "./Claims.tsx";
 
 export function App() {
   const [viewer, setViewer] = useState<Viewer | null | undefined>();
@@ -45,20 +46,33 @@ export function App() {
 
   return (
     <>
-      <header className="app-header">
-        <div className="shell header-content">
-          <h1>本地应用</h1>
-          {viewer && (
-            <div className="account">
-              {viewer.displayName && <span>{viewer.displayName}</span>}
-              <button type="button" disabled={signingOut} onClick={signOut}>
-                {signingOut ? "正在退出…" : "退出登录"}
-              </button>
-            </div>
-          )}
-        </div>
-      </header>
-      <main className="shell main-content">
+      {viewer && (
+        <header className="app-header">
+          <div className="shell header-content">
+            <Brand />
+            {viewer && (
+              <div className="account">
+                <span className="avatar">{viewer.displayName?.slice(0, 1) || "行"}</span>
+                <span>
+                  {viewer.displayName}
+                  <small>{viewer.role === "admin" ? "财务" : "司机"}</small>
+                </span>
+                <button
+                  type="button"
+                  aria-label="退出登录"
+                  title="退出登录"
+                  disabled={signingOut}
+                  onClick={signOut}
+                >
+                  <Icon name="exit" />
+                  <span>{signingOut ? "退出中" : "退出登录"}</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </header>
+      )}
+      <main className={viewer ? "shell main-content" : "guest"}>
         {viewer === undefined
           ? (
             <section className="panel login">
@@ -95,7 +109,7 @@ export function App() {
           : (
             <>
               {error && <p className="error" role="alert">{error}</p>}
-              <RecognitionCheck />
+              <Claims key={viewer.subject} viewer={viewer} />
             </>
           )}
       </main>

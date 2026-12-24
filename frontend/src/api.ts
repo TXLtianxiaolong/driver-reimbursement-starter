@@ -29,7 +29,12 @@ export function describeError(cause: unknown): string {
   return cause instanceof Error ? cause.message : "操作失败，请重试。";
 }
 
-async function request<T>(path: string, init?: RequestInit, notifyOnUnauthorized = true) {
+export class ClaimError extends Error {
+  constructor(message: string, readonly duplicate?: string) {
+    super(message);
+  }
+}
+export async function request<T>(path: string, init?: RequestInit, notifyOnUnauthorized = true) {
   const response = await fetch(path, init);
   if (response.status === 401 && notifyOnUnauthorized) {
     for (const listener of expiredListeners) listener();
@@ -37,12 +42,12 @@ async function request<T>(path: string, init?: RequestInit, notifyOnUnauthorized
   }
   const data = await response.json().catch(() => null);
   if (!response.ok || data === null) {
-    throw new Error(data?.error || "操作失败，请重试。");
+    throw new ClaimError(data?.error || "操作失败，请重试。", data?.duplicate);
   }
   return data as T;
 }
 
-function postJson<T>(path: string, data: object, notifyOnUnauthorized = true) {
+export function postJson<T>(path: string, data: object, notifyOnUnauthorized = true) {
   return request<T>(path, {
     method: "POST",
     headers: { "content-type": "application/json" },
