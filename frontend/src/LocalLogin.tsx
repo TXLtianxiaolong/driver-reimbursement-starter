@@ -31,36 +31,43 @@ export function LocalLogin(
   }
 
   return (
-    <section className="panel login" aria-labelledby="login-heading">
-      <h2 id="login-heading">登录</h2>
-      {notice && <p className="notice" role="status">{notice}</p>}
-      <form className="form" onSubmit={signIn}>
-        <label>
-          用户名
-          <input
-            name="username"
-            autoComplete="username"
-            autoCapitalize="none"
-            spellCheck={false}
-            disabled={pending}
-            required
-          />
-        </label>
-        <label>
-          密码
-          <input
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            disabled={pending}
-            required
-          />
-        </label>
-        {error && <p className="error" role="alert">{error}</p>}
-        <button className="primary" type="submit" disabled={pending}>
-          {pending ? "正在登录…" : "登录"}
-        </button>
-      </form>
-    </section>
+    <div className="sign-in-layout">
+      <div className="sign-in-intro">
+        <p>费用报销工作台</p>
+        <span>提交垫付费用、跟踪审核状态和付款进度。</span>
+      </div>
+      <section className="panel login sign-in-form" aria-labelledby="login-heading">
+        <h2 id="login-heading">登录工作台</h2>
+        <p className="muted">请使用你的报销账号登录。</p>
+        {notice && <p className="notice" role="status">{notice}</p>}
+        <form className="form" onSubmit={signIn}>
+          <label>
+            用户名
+            <input
+              name="username"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              disabled={pending}
+              required
+            />
+          </label>
+          <label>
+            密码
+            <input
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              disabled={pending}
+              required
+            />
+          </label>
+          {error && <p className="error" role="alert">{error}</p>}
+          <button className="primary" type="submit" disabled={pending}>
+            {pending ? "正在登录…" : "登录"}
+          </button>
+        </form>
+      </section>
+    </div>
   );
 }

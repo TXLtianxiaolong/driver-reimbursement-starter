@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { describeError, loadViewer, logout, onSessionExpired, type Viewer } from "./api.ts";
 import { LocalLogin } from "./LocalLogin.tsx";
-import { RecognitionCheck } from "./RecognitionCheck.tsx";
+import { Reimbursements } from "./Reimbursements.tsx";
 
 export function App() {
   const [viewer, setViewer] = useState<Viewer | null | undefined>();
@@ -47,10 +47,19 @@ export function App() {
     <>
       <header className="app-header">
         <div className="shell header-content">
-          <h1>本地应用</h1>
+          <div className="brand">
+            <span className="brand-mark" aria-hidden="true">¥</span>
+            <h1>司机垫付费用报销</h1>
+          </div>
           {viewer && (
             <div className="account">
-              {viewer.displayName && <span>{viewer.displayName}</span>}
+              <span className="account-avatar" aria-hidden="true">
+                {viewer.displayName?.trim().slice(0, 1) || (viewer.role === "admin" ? "财" : "司")}
+              </span>
+              <span className="account-details">
+                <span className="account-name">{viewer.displayName}</span>
+                <span className="account-role">{viewer.role === "admin" ? "财务" : "司机"}</span>
+              </span>
               <button type="button" disabled={signingOut} onClick={signOut}>
                 {signingOut ? "正在退出…" : "退出登录"}
               </button>
@@ -95,7 +104,7 @@ export function App() {
           : (
             <>
               {error && <p className="error" role="alert">{error}</p>}
-              <RecognitionCheck />
+              <Reimbursements key={viewer.subject} viewer={viewer} />
             </>
           )}
       </main>

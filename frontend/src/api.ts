@@ -1,5 +1,6 @@
 import type { RecognitionResult } from "../../backend/model.ts";
 import { prepareRecognitionImage } from "./recognitionImage.ts";
+import type { Claim, ClaimEvent, ClaimFields } from "../../shared/claims.ts";
 
 export type { RecognitionResult };
 
@@ -98,4 +99,33 @@ export function uploadAttachment(file: File) {
 
 export function attachmentUrl(id: string): string {
   return `/api/attachments/${encodeURIComponent(id)}`;
+}
+
+export async function loadClaims(filters: URLSearchParams, signal?: AbortSignal) {
+  const { claims } = await request<{ claims: Claim[] }>(`/api/claims?${filters}`, { signal });
+  return claims;
+}
+
+export async function loadClaimEvents(signal?: AbortSignal) {
+  const { events } = await request<{ events: ClaimEvent[] }>("/api/claim-notifications", {
+    signal,
+  });
+  return events;
+}
+
+export function saveClaim(
+  id: string,
+  fields: ClaimFields,
+  version: number | null,
+  allowDuplicate: boolean,
+) {
+  return request<{ saved?: true; duplicate?: true }>(`/api/claims/${id}`, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ ...fields, version, allowDuplicate }),
+  });
+}
+
+export function decideClaim(claim: Claim, action: "approve" | "reject" | "pay", reason: string) {
+  return postJson(`/api/claims/${claim.id}/decision`, { version: claim.version, action, reason });
 }

@@ -153,8 +153,17 @@ async function openAttachment(attachment: Attachment): Promise<Deno.FsFile> {
   throw new HttpError(404, "附件原件不可用。");
 }
 
-async function preview(id: string, subject: string): Promise<Response> {
-  const attachment = await findOwnedAttachment(db(), subject, id);
+async function preview(id: string, subject: string, finance: boolean): Promise<Response> {
+  const attachment = finance && uuid.test(id)
+    ? await db().queryOne<Attachment>(
+      `select a.id, a.filename, a.content_type as "contentType", a.size
+        from local_attachments a where a.id=$1 and
+        (a.owner_subject=$2 or exists (
+          select 1 from reimbursement_claims c where c.attachment_id=a.id
+        ))`,
+      [id, subject],
+    )
+    : await findOwnedAttachment(db(), subject, id);
   if (!attachment) throw new HttpError(404, "附件不存在或无权查看。");
   const encodedName = encodeURIComponent(attachment.filename).replace(
     /['()*]/g,
@@ -176,14 +185,14 @@ export async function handleLocalFiles(
 ): Promise<Response | null> {
   const path = new URL(request.url).pathname;
   if (path !== route && !path.startsWith(`${route}/`)) return null;
-  const subject = currentUser(request)?.subject;
-  if (!subject) throw new HttpError(401, "请先登录。");
+  const user = currentUser(request);
+  if (!user) throw new HttpError(401, "请先登录。");
 
   const method = path === route ? "POST" : "GET";
   if (request.method !== method) {
     return json({ error: `请使用 ${method} 请求。` }, 405, { allow: method });
   }
   return path === route
-    ? await upload(request, subject)
-    : await preview(path.slice(route.length + 1), subject);
+    ? await upload(request, user.subject)
+    : await preview(path.slice(route.length + 1), user.subject, user.role === "admin");
 }
