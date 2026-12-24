@@ -1,0 +1,570 @@
+{
+  "meta": {
+    "system": "司机运输报销演示系统（Demo）",
+    "version": "1.0.0",
+    "referenceDesign": "DEMO_DESIGN.md",
+    "currency": "CNY",
+    "amountUnit": "amountCents (整数分, 1 元 = 100 分)",
+    "baseUrl": "http://127.0.0.1:8001",
+    "envRequirements": {
+      "APP_SEED_SECOND_USER": "1"
+    }
+  },
+  "accounts": {
+    "valid": [
+      {
+        "role": "user",
+        "username": "user",
+        "password": "user-local",
+        "displayName": "测试用户",
+        "purpose": "主测试司机，覆盖草稿/待审核/已驳回/已通过/已打款全状态"
+      },
+      {
+        "role": "user",
+        "username": "user2",
+        "password": "user2-local",
+        "displayName": "第二位测试用户",
+        "purpose": "第二司机，用于多司机数据隔离、附件隔离与跨司机重复发票号预警"
+      },
+      {
+        "role": "admin",
+        "username": "admin",
+        "password": "admin-local",
+        "displayName": "测试管理员",
+        "purpose": "财务审核员，用于全局统计、同屏审单、通过/驳回/打款与AI调试"
+      }
+    ],
+    "invalid": [
+      { "caseId": "AUTH-INV-01", "username": "user", "password": "wrong-password", "expectedStatus": 401 },
+      { "caseId": "AUTH-INV-02", "username": "nonexistent", "password": "user-local", "expectedStatus": 401 },
+      { "caseId": "AUTH-INV-03", "username": "User-Upper!", "password": "user-local", "expectedStatus": 401 },
+      { "caseId": "AUTH-INV-04", "username": "user", "password": "", "expectedStatus": 401 }
+    ]
+  },
+  "baseline_demo_records": [
+    {
+      "code": "B-01",
+      "ownerUsername": "user",
+      "category": "fuel",
+      "amountCents": 42850,
+      "amountYuan": "428.50",
+      "daysBack": 0,
+      "vehiclePlate": "沪A88291",
+      "routeDesc": "上海宝山仓 → 南京江宁分拨中心",
+      "merchant": "中国石化京沪高速昆山服务区加油站",
+      "invoiceNo": "INV2026122401",
+      "notes": "0号柴油 58.2L，冷链干线满载往返补油。",
+      "status": "submitted",
+      "hasReceipt": true,
+      "expectedDuplicateWarning": "疑似重复：存在相同发票号（INV2026122401）的报销记录",
+      "demoPurpose": "演示财务审核通过与打款；与 B-06 联动演示重复发票号预警"
+    },
+    {
+      "code": "B-02",
+      "ownerUsername": "user",
+      "category": "toll",
+      "amountCents": 18500,
+      "amountYuan": "185.00",
+      "daysBack": 1,
+      "vehiclePlate": "沪A88291",
+      "routeDesc": "沪宁高速上海安亭 → 苏州园区",
+      "merchant": "江苏高速公路联网营运管理中心",
+      "invoiceNo": "ETC2026122308",
+      "notes": "货车二型通行费，电子发票已补拍。",
+      "status": "rejected",
+      "rejectReason": "原上传小票金额区域反光模糊，请重新上传清晰电子通行费发票后再提交。",
+      "hasReceipt": true,
+      "expectedDuplicateWarning": null,
+      "demoPurpose": "演示司机端红框驳回理由展示与修改重提闭环"
+    },
+    {
+      "code": "B-03",
+      "ownerUsername": "user",
+      "category": "maintenance",
+      "amountCents": 126000,
+      "amountYuan": "1260.00",
+      "daysBack": 2,
+      "vehiclePlate": "沪A88291",
+      "routeDesc": "季度例行保养 · 嘉定定点维保站",
+      "merchant": "安驰商用车维修服务中心",
+      "invoiceNo": "SRV2026122219",
+      "notes": "更换机油、柴油滤芯及后轮刹车片安全巡检。",
+      "status": "approved",
+      "hasReceipt": true,
+      "expectedDuplicateWarning": null,
+      "demoPurpose": "演示财务端一键标记已打款"
+    },
+    {
+      "code": "B-04",
+      "ownerUsername": "user",
+      "category": "parking",
+      "amountCents": 4500,
+      "amountYuan": "45.00",
+      "daysBack": 0,
+      "vehiclePlate": "沪A88291",
+      "routeDesc": "嘉定综合货运枢纽过夜停放",
+      "merchant": "嘉定智慧物流园区停车场",
+      "invoiceNo": "PRK2026122405",
+      "notes": "待补充装车单号后一并提交。",
+      "status": "draft",
+      "hasReceipt": false,
+      "expectedDuplicateWarning": null,
+      "demoPurpose": "演示草稿编辑、提交或删除；验证对财务端不可见且不计入申报总额"
+    },
+    {
+      "code": "B-05",
+      "ownerUsername": "user",
+      "category": "fuel",
+      "amountCents": 39600,
+      "amountYuan": "396.00",
+      "daysBack": 5,
+      "vehiclePlate": "沪A88291",
+      "routeDesc": "上海奉贤 → 杭州萧山干线",
+      "merchant": "中国石油沪杭高速嘉兴服务区",
+      "invoiceNo": "INV2026121902",
+      "notes": "干线配送返程加油，已核验里程。",
+      "status": "paid",
+      "hasReceipt": true,
+      "expectedDuplicateWarning": null,
+      "demoPurpose": "演示完结态、三步完整审批时间轴与已打款统计"
+    },
+    {
+      "code": "B-06",
+      "ownerUsername": "user2",
+      "category": "toll",
+      "amountCents": 26800,
+      "amountYuan": "268.00",
+      "daysBack": 0,
+      "vehiclePlate": "苏E55102",
+      "routeDesc": "苏州工业园 → 宁波北仑港集装箱班车",
+      "merchant": "浙江沪杭甬高速公路股份有限公司",
+      "invoiceNo": "INV2026122401",
+      "notes": "集港加急单，注意核对发票号（用于演示重复发票号预警）。",
+      "status": "submitted",
+      "hasReceipt": true,
+      "expectedDuplicateWarning": "疑似重复：存在相同发票号（INV2026122401）的报销记录",
+      "demoPurpose": "演示多司机数据隔离 + 财务多司机审核 + 跨司机同发票号预警"
+    },
+    {
+      "code": "B-07",
+      "ownerUsername": "user2",
+      "category": "lodging",
+      "amountCents": 32000,
+      "amountYuan": "320.00",
+      "daysBack": 3,
+      "vehiclePlate": "苏E55102",
+      "routeDesc": "跨省长途干线 · 宁波港夜间待装",
+      "merchant": "如家精选酒店（宁波北仑港店）",
+      "invoiceNo": "HTL2026122104",
+      "notes": "跨夜装柜住宿 1 晚（标准差旅补助内）。",
+      "status": "paid",
+      "hasReceipt": true,
+      "expectedDuplicateWarning": null,
+      "demoPurpose": "丰富财务端费用构成比例条与跨司机已打款记录"
+    }
+  ],
+  "expected_baseline_statistics": {
+    "note": "前提：仅包含 baseline_demo_records 且 APP_SEED_SECOND_USER=1。totalCents 与 categoryBreakdown 不包含 draft。",
+    "user": {
+      "totalCount": 5,
+      "totalCents": 226950,
+      "draftCount": 1,
+      "draftCents": 4500,
+      "submittedCount": 1,
+      "submittedCents": 42850,
+      "rejectedCount": 1,
+      "rejectedCents": 18500,
+      "approvedCount": 1,
+      "approvedCents": 126000,
+      "paidCount": 1,
+      "paidCents": 39600
+    },
+    "user2": {
+      "totalCount": 2,
+      "totalCents": 58800,
+      "draftCount": 0,
+      "draftCents": 0,
+      "submittedCount": 1,
+      "submittedCents": 26800,
+      "rejectedCount": 0,
+      "rejectedCents": 0,
+      "approvedCount": 0,
+      "approvedCents": 0,
+      "paidCount": 1,
+      "paidCents": 32000
+    },
+    "admin": {
+      "totalCount": 6,
+      "totalCents": 285750,
+      "draftCount": 0,
+      "draftCents": 0,
+      "submittedCount": 2,
+      "submittedCents": 69650,
+      "rejectedCount": 1,
+      "rejectedCents": 18500,
+      "approvedCount": 1,
+      "approvedCents": 126000,
+      "paidCount": 2,
+      "paidCents": 71600,
+      "categoryBreakdown": [
+        { "category": "fuel", "amountCents": 82450, "count": 2, "percent": 28.85 },
+        { "category": "toll", "amountCents": 45300, "count": 2, "percent": 15.85 },
+        { "category": "maintenance", "amountCents": 126000, "count": 1, "percent": 44.09 },
+        { "category": "lodging", "amountCents": 32000, "count": 1, "percent": 11.20 }
+      ]
+    }
+  },
+  "extended_acceptance_records": [
+    {
+      "code": "E-01",
+      "ownerUsername": "user",
+      "payload": {
+        "category": "other",
+        "amount": "150.00",
+        "expenseDate": "2026-12-24",
+        "vehiclePlate": "沪A88291",
+        "routeDesc": "冷链车厢消杀及防水篷布采购",
+        "merchant": "昆山货运综合补给站",
+        "invoiceNo": "",
+        "notes": "覆盖 other 类型与无发票号场景",
+        "attachmentIds": [],
+        "submit": true
+      },
+      "expectedStatus": 201,
+      "expectedDuplicateWarning": null
+    },
+    {
+      "code": "E-02",
+      "ownerUsername": "user",
+      "payload": {
+        "category": "parking",
+        "amount": "120.00",
+        "expenseDate": "2026-12-20",
+        "vehiclePlate": "沪A88291",
+        "routeDesc": "无锡物流中心重卡停放",
+        "merchant": "无锡经开物流园",
+        "invoiceNo": "PRK-SAME-DAY-A",
+        "notes": "与 E-03 构造同司机同日同金额预警",
+        "attachmentIds": [],
+        "submit": true
+      },
+      "expectedStatus": 201,
+      "expectedDuplicateWarning": "疑似重复：同一司机当日存在相同金额的报销单"
+    },
+    {
+      "code": "E-03",
+      "ownerUsername": "user",
+      "payload": {
+        "category": "toll",
+        "amount": "120.00",
+        "expenseDate": "2026-12-20",
+        "vehiclePlate": "沪A88291",
+        "routeDesc": "常州至无锡段高速通行",
+        "merchant": "江苏高速联网中心",
+        "invoiceNo": "TOLL-SAME-DAY-B",
+        "notes": "与 E-02 发票号不同但同司机同日同金额",
+        "attachmentIds": [],
+        "submit": true
+      },
+      "expectedStatus": 201,
+      "expectedDuplicateWarning": "疑似重复：同一司机当日存在相同金额的报销单"
+    },
+    {
+      "code": "E-04",
+      "ownerUsername": "user",
+      "payload": {
+        "category": "fuel",
+        "amount": "310.00",
+        "expenseDate": "2026-12-24",
+        "vehiclePlate": "沪A88291",
+        "routeDesc": "草稿豁免重复检查验证",
+        "merchant": "测试加油站",
+        "invoiceNo": "inv2026122401",
+        "notes": "故意使用与 B-01 相同发票号但存为草稿，验证不触发预警",
+        "attachmentIds": [],
+        "submit": false
+      },
+      "expectedStatus": 201,
+      "expectedDuplicateWarning": null
+    },
+    {
+      "code": "E-06",
+      "ownerUsername": "user",
+      "payload": {
+        "category": "other",
+        "amount": "0.01",
+        "expenseDate": "2026-12-24",
+        "vehiclePlate": "",
+        "routeDesc": "",
+        "merchant": "",
+        "invoiceNo": "",
+        "notes": "最小合法金额 0.01 元与极简字段测试",
+        "attachmentIds": [],
+        "submit": false
+      },
+      "expectedStatus": 201,
+      "expectedAmountCents": 1
+    },
+    {
+      "code": "E-07",
+      "ownerUsername": "user2",
+      "payload": {
+        "category": "maintenance",
+        "amount": "1,000,000.00",
+        "expenseDate": "2026-12-24",
+        "vehiclePlate": "苏e55102",
+        "routeDesc": "大额千分位字符串金额上限测试",
+        "merchant": "重卡大修中心",
+        "invoiceNo": "max-cap-001",
+        "notes": "验证千分位解析、车牌/发票号自动转大写及上限 100000000 分",
+        "attachmentIds": [],
+        "submit": false
+      },
+      "expectedStatus": 201,
+      "expectedAmountCents": 100000000,
+      "expectedVehiclePlate": "苏E55102",
+      "expectedInvoiceNo": "MAX-CAP-001"
+    }
+  ],
+  "boundary_and_invalid_cases": [
+    {
+      "caseId": "VAL-01",
+      "description": "非法费用类型",
+      "payload": { "category": "flight", "amount": "100.00", "expenseDate": "2026-12-24", "submit": false },
+      "expectedStatus": 400
+    },
+    {
+      "caseId": "VAL-02",
+      "description": "金额为 0",
+      "payload": { "category": "fuel", "amount": "0", "expenseDate": "2026-12-24", "submit": false },
+      "expectedStatus": 400
+    },
+    {
+      "caseId": "VAL-03",
+      "description": "金额为负数",
+      "payload": { "category": "fuel", "amount": "-50.00", "expenseDate": "2026-12-24", "submit": false },
+      "expectedStatus": 400
+    },
+    {
+      "caseId": "VAL-04",
+      "description": "金额超过 1,000,000.00 上限",
+      "payload": { "category": "fuel", "amount": "1000000.01", "expenseDate": "2026-12-24", "submit": false },
+      "expectedStatus": 400
+    },
+    {
+      "caseId": "VAL-05",
+      "description": "金额包含三位小数",
+      "payload": { "category": "fuel", "amount": "12.345", "expenseDate": "2026-12-24", "submit": false },
+      "expectedStatus": 400
+    },
+    {
+      "caseId": "VAL-06",
+      "description": "非法日历日期（2026 非闰年 2 月 29 日）",
+      "payload": { "category": "fuel", "amount": "100.00", "expenseDate": "2026-02-29", "submit": false },
+      "expectedStatus": 400
+    },
+    {
+      "caseId": "VAL-07",
+      "description": "车牌超过 32 字符",
+      "payload": {
+        "category": "fuel",
+        "amount": "100.00",
+        "expenseDate": "2026-12-24",
+        "vehiclePlate": "沪A123456789012345678901234567890123",
+        "submit": false
+      },
+      "expectedStatus": 400
+    },
+    {
+      "caseId": "VAL-08",
+      "description": "发票号超过 64 字符",
+      "payload": {
+        "category": "fuel",
+        "amount": "100.00",
+        "expenseDate": "2026-12-24",
+        "invoiceNo": "INV012345678901234567890123456789012345678901234567890123456789012345",
+        "submit": false
+      },
+      "expectedStatus": 400
+    },
+    {
+      "caseId": "VAL-09",
+      "description": "附件超过 6 张上限",
+      "payload": {
+        "category": "fuel",
+        "amount": "100.00",
+        "expenseDate": "2026-12-24",
+        "attachmentIds": [
+          "00000000-0000-4000-8000-000000000001",
+          "00000000-0000-4000-8000-000000000002",
+          "00000000-0000-4000-8000-000000000003",
+          "00000000-0000-4000-8000-000000000004",
+          "00000000-0000-4000-8000-000000000005",
+          "00000000-0000-4000-8000-000000000006",
+          "00000000-0000-4000-8000-000000000007"
+        ],
+        "submit": false
+      },
+      "expectedStatus": 400
+    },
+    {
+      "caseId": "VAL-10",
+      "description": "财务驳回未填原因",
+      "endpoint": "POST /api/reimbursements/:id/review",
+      "payload": { "decision": "reject", "reason": "   " },
+      "expectedStatus": 400
+    }
+  ],
+  "ai_recognition_cases": {
+    "text_prompts": [
+      {
+        "caseId": "AI-T1",
+        "message": "今天开沪A88291跑苏州线过路费180元，江苏高速ETC",
+        "expected": {
+          "category": "toll",
+          "amount": 180,
+          "vehiclePlate": "沪A88291",
+          "merchantContains": "江苏高速"
+        }
+      },
+      {
+        "caseId": "AI-T2",
+        "message": "昨天2026-12-23在京沪高速昆山中石化给沪A88291加了0号柴油456.80元，发票号INV998877",
+        "expected": {
+          "category": "fuel",
+          "amount": 456.8,
+          "expenseDate": "2026-12-23",
+          "vehiclePlate": "沪A88291",
+          "invoiceNo": "INV998877"
+        }
+      },
+      {
+        "caseId": "AI-T3",
+        "message": "苏E55102在安驰汽修厂换后轮刹车片花了1280块",
+        "expected": {
+          "category": "maintenance",
+          "amount": 1280,
+          "vehiclePlate": "苏E55102",
+          "merchantContains": "安驰"
+        }
+      },
+      {
+        "caseId": "AI-T4",
+        "message": "跑宁波北仑港跨夜住如家精选酒店花了318元",
+        "expected": {
+          "category": "lodging",
+          "amount": 318,
+          "merchantContains": "如家"
+        }
+      },
+      {
+        "caseId": "AI-T5",
+        "message": "在嘉定物流园过夜停车费45元",
+        "expected": {
+          "category": "parking",
+          "amount": 45,
+          "vehiclePlate": ""
+        }
+      },
+      {
+        "caseId": "AI-T6",
+        "message": "买了防雨篷布和绑带一共88.5元",
+        "expected": {
+          "category": "other",
+          "amount": 88.5
+        }
+      },
+      {
+        "caseId": "AI-T7",
+        "message": "刚加了一点油，票忘拿了金额不确定",
+        "expected": {
+          "category": "fuel",
+          "amount": null,
+          "note": "缺省字段应留空由用户手动补填，不得报错"
+        }
+      }
+    ],
+    "image_samples": [
+      {
+        "caseId": "AI-I1",
+        "file": "testdata/receipts/01_sinopec_fuel.png",
+        "contentType": "image/png",
+        "expectedUploadStatus": 201,
+        "expectedFields": {
+          "category": "fuel",
+          "amount": 512.4,
+          "vehiclePlate": "沪A88291",
+          "invoiceNo": "INV2026122488"
+        }
+      },
+      {
+        "caseId": "AI-I2",
+        "file": "testdata/receipts/02_highway_toll.jpg",
+        "contentType": "image/jpeg",
+        "expectedUploadStatus": 201,
+        "expectedFields": {
+          "category": "toll",
+          "amount": 215.0,
+          "vehiclePlate": "苏E55102",
+          "invoiceNo": "ETC2026122499"
+        }
+      },
+      {
+        "caseId": "AI-I3",
+        "file": "testdata/receipts/03_truck_service.webp",
+        "contentType": "image/webp",
+        "expectedUploadStatus": 201,
+        "expectedFields": {
+          "category": "maintenance",
+          "amount": 960.0,
+          "vehiclePlate": "沪A88291",
+          "invoiceNo": "SRV2026122477"
+        }
+      },
+      {
+        "caseId": "AI-I4",
+        "file": "testdata/receipts/04_blurry_receipt.png",
+        "contentType": "image/png",
+        "expectedUploadStatus": 201,
+        "note": "低清晰度反光样票，用于演示财务驳回场景及 AI 部分字段补填"
+      },
+      {
+        "caseId": "AI-I5",
+        "file": "testdata/receipts/05_duplicate_invoice.png",
+        "contentType": "image/png",
+        "expectedUploadStatus": 201,
+        "expectedFields": {
+          "invoiceNo": "INV2026122401"
+        },
+        "note": "与 B-01 相同发票号，用于现场演示重复发票预警"
+      },
+      {
+        "caseId": "AI-I6",
+        "file": "testdata/receipts/06_corrupted_truncated.png",
+        "contentType": "image/png",
+        "expectedUploadStatus": 415,
+        "note": "截断损坏 PNG，验证服务端图片解码拦截"
+      },
+      {
+        "caseId": "AI-I7",
+        "file": "testdata/receipts/07_fake_image_txt.png",
+        "contentType": "image/png",
+        "expectedUploadStatus": 415,
+        "note": "纯文本伪装 PNG，验证服务端格式校验拦截"
+      }
+    ]
+  },
+  "permission_isolation_cases": [
+    { "caseId": "SEC-01", "actor": "anonymous", "action": "GET /api/reimbursements", "expectedStatus": 401 },
+    { "caseId": "SEC-02", "actor": "anonymous", "action": "POST /api/attachments", "expectedStatus": 401 },
+    { "caseId": "SEC-03", "actor": "user", "action": "POST /api/reimbursements (bad Origin)", "expectedStatus": 403 },
+    { "caseId": "SEC-04", "actor": "user", "action": "GET/PATCH/DELETE/withdraw user2 record", "expectedStatus": 404 },
+    { "caseId": "SEC-05", "actor": "user", "action": "GET user2 attachment", "expectedStatus": 404 },
+    { "caseId": "SEC-06", "actor": "user", "action": "POST /api/reimbursements/:id/review", "expectedStatus": 403 },
+    { "caseId": "SEC-07", "actor": "admin", "action": "POST /api/reimbursements", "expectedStatus": 403 },
+    { "caseId": "SEC-08", "actor": "admin", "action": "GET user draft record", "expectedStatus": 404 },
+    { "caseId": "SEC-09", "actor": "admin", "action": "GET attachment bound ONLY to user draft", "expectedStatus": 404 },
+    { "caseId": "SEC-10", "actor": "admin", "action": "GET attachment bound to submitted/paid record", "expectedStatus": 200 },
+    { "caseId": "SEC-11", "actor": "user", "action": "Create reimbursement with user2 attachmentId", "expectedStatus": 400 }
+  ]
+}

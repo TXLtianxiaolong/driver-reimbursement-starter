@@ -1,8 +1,10 @@
 import { handleRecognition } from "../backend/recognition.ts";
 import { db } from "./db.ts";
+import { seedDemoReimbursements } from "./demo_seed.ts";
 import { handleLocalFiles, initializeLocalFiles } from "./files.ts";
 import { HttpError, json } from "./http.ts";
 import { migrate } from "./migrate.ts";
+import { handleReimbursements } from "./reimbursements.ts";
 import { attachSession, createSessionHandler, seedAccounts } from "./session.ts";
 
 const staticHeaders = {
@@ -28,14 +30,16 @@ async function main(): Promise<void> {
   }
   const origin = `http://127.0.0.1:${port}`;
   const allowedOrigins = new Set([origin, `http://localhost:${port}`]);
-  const [page, bundle] = await Promise.all([
+  const [page, bundle, loginHero] = await Promise.all([
     Deno.readFile(new URL("../frontend/index.html", import.meta.url)),
     readBundle(),
+    Deno.readFile(new URL("../frontend/assets/login-hero.webp", import.meta.url)),
   ]);
   await initializeLocalFiles();
   try {
     await migrate();
     await seedAccounts();
+    await seedDemoReimbursements();
   } catch (error) {
     console.error("本地数据库初始化失败", {
       errorType: error instanceof Error ? error.name : typeof error,
@@ -65,11 +69,21 @@ async function main(): Promise<void> {
           await attachSession(request);
           const response = await handleSession(request, path) ??
             await handleLocalFiles(request) ??
+            await handleReimbursements(request, path) ??
             await handleRecognition(request, path);
           return response ?? json({ error: "接口不存在。" }, 404);
         }
         if (request.method !== "GET" && request.method !== "HEAD") {
           return json({ error: "请求方法不支持。" }, 405);
+        }
+        if (path === "/assets/login-hero.webp") {
+          return new Response(request.method === "HEAD" ? null : loginHero, {
+            headers: {
+              ...staticHeaders,
+              "cache-control": "public, max-age=3600",
+              "content-type": "image/webp",
+            },
+          });
         }
         if (path !== "/" && path !== "/assets/app.js") return json({ error: "页面不存在。" }, 404);
         const isPage = path === "/";

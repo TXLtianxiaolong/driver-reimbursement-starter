@@ -49,42 +49,73 @@ export function RecognitionCheck() {
   }
 
   return (
-    <section className="panel" aria-labelledby="recognition-heading">
-      <h2 id="recognition-heading">识别验证</h2>
-      <div className="form">
-        <label>
-          提取要求（选填）
-          <textarea
-            rows={2}
-            maxLength={2000}
-            value={instructions}
-            onChange={(event) => setInstructions(event.currentTarget.value)}
-          />
-        </label>
+    <div>
+      <div className="workspace-head">
+        <div>
+          <h2 id="recognition-heading">AI 识别调试</h2>
+          <p>独立测试文本解析与票据图像识别接口，排查提示词与模型输出。</p>
+        </div>
       </div>
-      <div className="check-grid">
-        <form className="check-card form" onSubmit={(event) => check("text", event)}>
-          <label>
-            文本
-            <textarea name="message" rows={3} maxLength={1000} required />
-          </label>
-          <button type="submit" className="primary" disabled={runs.text?.state === "pending"}>
-            识别文本
-          </button>
-          <Output run={runs.text} />
-        </form>
-        <form className="check-card form" onSubmit={(event) => check("image", event)}>
-          <label>
-            图片
-            <input name="image" type="file" accept={recognitionImageTypes.join(",")} required />
-          </label>
-          <p className="muted file-hint">JPEG、PNG 或 WebP，最大 10 MiB</p>
-          <button type="submit" className="primary" disabled={runs.image?.state === "pending"}>
-            识别图片
-          </button>
-          <Output run={runs.image} />
-        </form>
-      </div>
-    </section>
+
+      <section className="panel" aria-labelledby="recognition-heading">
+        <div className="form" style={{ marginTop: 0 }}>
+          <div className="field">
+            <label className="field-label" htmlFor="recognition-instructions">
+              提取要求（选填）
+            </label>
+            <textarea
+              id="recognition-instructions"
+              rows={2}
+              maxLength={2000}
+              placeholder="留空则使用默认识别指令，或输入自定义 JSON 提取规则"
+              value={instructions}
+              onChange={(event) => setInstructions(event.target.value)}
+            />
+          </div>
+        </div>
+        <div className="check-grid">
+          <form className="check-card form" onSubmit={(event) => check("text", event)}>
+            <div className="field">
+              <label className="field-label" htmlFor="recognition-text-input">文本识别测试</label>
+              <textarea
+                id="recognition-text-input"
+                name="message"
+                rows={3}
+                maxLength={1000}
+                placeholder="例如：今天开沪A88291跑苏州线过路费180元，江苏高速ETC"
+                required
+              />
+            </div>
+            <div>
+              <button type="submit" className="btn primary" disabled={runs.text?.state === "pending"}>
+                {runs.text?.state === "pending" ? "识别中…" : "识别文本"}
+              </button>
+            </div>
+            <Output run={runs.text} />
+          </form>
+          <form className="check-card form" onSubmit={(event) => check("image", event)}>
+            <div className="field">
+              <label className="field-label" htmlFor="recognition-image-input">图片识别测试</label>
+              <input
+                id="recognition-image-input"
+                name="image"
+                type="file"
+                accept={recognitionImageTypes.join(",")}
+                required
+              />
+              <p className="muted file-hint" style={{ fontSize: "0.8rem" }}>
+                支持 JPEG、PNG 或 WebP，单张不超过 10 MiB
+              </p>
+            </div>
+            <div>
+              <button type="submit" className="btn primary" disabled={runs.image?.state === "pending"}>
+                {runs.image?.state === "pending" ? "识别中…" : "识别图片"}
+              </button>
+            </div>
+            <Output run={runs.image} />
+          </form>
+        </div>
+      </section>
+    </div>
   );
 }
