@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import sharp from "sharp";
 import { db, type Tx } from "./db.ts";
 import { HttpError, json, readBody } from "./http.ts";
-import { currentUser } from "./session.ts";
+import { currentUser, type LocalUser } from "./session.ts";
 
 const route = "/api/attachments";
 const sizeLimit = 10 * 1024 * 1024;
@@ -66,11 +66,70 @@ function filenameFrom(request: Request): string {
   return filename;
 }
 
+const crcTable = (() => {
+  const table = new Uint32Array(256);
+  for (let index = 0; index < 256; index++) {
+    let value = index;
+    for (let bit = 0; bit < 8; bit++) {
+      value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
+    }
+    table[index] = value >>> 0;
+  }
+  return table;
+})();
+
+function pngCrc(bytes: Uint8Array, start: number, end: number): number {
+  let value = 0xffffffff;
+  for (let index = start; index < end; index++) {
+    value = crcTable[(value ^ bytes[index]) & 0xff] ^ (value >>> 8);
+  }
+  return (value ^ 0xffffffff) >>> 0;
+}
+
+function validatePng(bytes: Uint8Array): void {
+  const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  if (bytes.byteLength < 8 || signature.some((byte, index) => bytes[index] !== byte)) {
+    throw new Error("Invalid PNG signature");
+  }
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let offset = 8;
+  let first = true;
+  let ended = false;
+  while (offset < bytes.byteLength) {
+    if (offset + 12 > bytes.byteLength) throw new Error("Incomplete PNG chunk");
+    const length = view.getUint32(offset);
+    if (length > 0x7fffffff || offset + 12 + length > bytes.byteLength) {
+      throw new Error("Oversized PNG chunk");
+    }
+    const dataEnd = offset + 8 + length;
+    const type = String.fromCharCode(
+      bytes[offset + 4],
+      bytes[offset + 5],
+      bytes[offset + 6],
+      bytes[offset + 7],
+    );
+    if (!/^[A-Za-z]{4}$/.test(type)) throw new Error("Invalid PNG chunk type");
+    if (pngCrc(bytes, offset + 4, dataEnd) !== view.getUint32(dataEnd)) {
+      throw new Error("Invalid PNG chunk CRC");
+    }
+    if (first && type !== "IHDR") throw new Error("Missing PNG IHDR");
+    first = false;
+    offset = dataEnd + 4;
+    if (type === "IEND") {
+      if (length !== 0 || offset !== bytes.byteLength) throw new Error("Invalid PNG IEND");
+      ended = true;
+      break;
+    }
+  }
+  if (!ended) throw new Error("Missing PNG IEND");
+}
+
 async function verifyImage(
   bytes: Uint8Array,
   expectedFormat: string,
 ): Promise<void> {
   try {
+    if (expectedFormat === "png") validatePng(bytes);
     const image = sharp(Buffer.from(bytes), {
       failOn: "warning",
       limitInputPixels: pixelLimit,
@@ -153,8 +212,28 @@ async function openAttachment(attachment: Attachment): Promise<Deno.FsFile> {
   throw new HttpError(404, "附件原件不可用。");
 }
 
-async function preview(id: string, subject: string): Promise<Response> {
-  const attachment = await findOwnedAttachment(db(), subject, id);
+async function findViewableAttachment(
+  user: LocalUser,
+  id: string,
+): Promise<Attachment | null> {
+  if (!uuid.test(id)) return Promise.resolve(null);
+  if (user.role === "admin") {
+    return await db().queryOne<Attachment>(
+      `select a.id, a.filename, a.content_type as "contentType", a.size
+         from local_attachments a
+        where a.id = $1
+          and (a.owner_subject = $2
+               or exists (
+                 select 1 from reimbursements r where r.receipt_attachment_id = a.id
+               ))`,
+      [id, user.subject],
+    );
+  }
+  return await findOwnedAttachment(db(), user.subject, id);
+}
+
+async function preview(id: string, user: LocalUser): Promise<Response> {
+  const attachment = await findViewableAttachment(user, id);
   if (!attachment) throw new HttpError(404, "附件不存在或无权查看。");
   const encodedName = encodeURIComponent(attachment.filename).replace(
     /['()*]/g,
@@ -176,14 +255,14 @@ export async function handleLocalFiles(
 ): Promise<Response | null> {
   const path = new URL(request.url).pathname;
   if (path !== route && !path.startsWith(`${route}/`)) return null;
-  const subject = currentUser(request)?.subject;
-  if (!subject) throw new HttpError(401, "请先登录。");
+  const user = currentUser(request);
+  if (!user) throw new HttpError(401, "请先登录。");
 
   const method = path === route ? "POST" : "GET";
   if (request.method !== method) {
     return json({ error: `请使用 ${method} 请求。` }, 405, { allow: method });
   }
   return path === route
-    ? await upload(request, subject)
-    : await preview(path.slice(route.length + 1), subject);
+    ? await upload(request, user.subject)
+    : await preview(path.slice(route.length + 1), user);
 }

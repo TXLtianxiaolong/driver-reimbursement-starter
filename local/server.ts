@@ -2,6 +2,7 @@ import { handleRecognition } from "../backend/recognition.ts";
 import { db } from "./db.ts";
 import { handleLocalFiles, initializeLocalFiles } from "./files.ts";
 import { HttpError, json } from "./http.ts";
+import { handleReimbursements, handleNotifications } from "./reimbursements.ts";
 import { migrate } from "./migrate.ts";
 import { attachSession, createSessionHandler, seedAccounts } from "./session.ts";
 
@@ -65,6 +66,8 @@ async function main(): Promise<void> {
           await attachSession(request);
           const response = await handleSession(request, path) ??
             await handleLocalFiles(request) ??
+            await handleReimbursements(request, path) ??
+            await handleNotifications(request, path) ??
             await handleRecognition(request, path);
           return response ?? json({ error: "接口不存在。" }, 404);
         }

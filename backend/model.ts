@@ -117,7 +117,7 @@ export function createRecognitionModel({
           authorization: `Bearer ${auth}`,
         },
         redirect: "error",
-        signal: AbortSignal.timeout(timeoutMs ?? (purpose === "vision" ? 10_000 : 7_000)),
+        signal: AbortSignal.timeout(timeoutMs ?? (purpose === "vision" ? 30_000 : 15_000)),
         body: JSON.stringify({
           model: models[purpose],
           messages,
