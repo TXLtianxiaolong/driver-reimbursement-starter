@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import sharp from "sharp";
 import { db, type Tx } from "./db.ts";
 import { HttpError, json, readBody } from "./http.ts";
-import { currentUser } from "./session.ts";
+import { currentUser, type LocalUser } from "./session.ts";
 
 const route = "/api/attachments";
 const sizeLimit = 10 * 1024 * 1024;
@@ -100,15 +100,19 @@ async function removeFile(path: string): Promise<void> {
   }
 }
 
-async function upload(request: Request, subject: string): Promise<Response> {
-  const contentType = request.headers.get("content-type")?.trim().toLowerCase() ?? "";
+export async function saveVerifiedAttachmentBytes(
+  subject: string,
+  filename: string,
+  contentType: string,
+  bytes: Uint8Array,
+): Promise<Attachment> {
   const expectedFormat = formats.get(contentType);
   if (!expectedFormat) {
     throw new HttpError(415, "请上传 JPEG、PNG 或 WebP 图片。");
   }
-  const filename = filenameFrom(request);
-  const bytes = await readBody(request, sizeLimit);
-  if (bytes.byteLength === 0) throw new HttpError(400, "图片不能为空。");
+  if (bytes.byteLength === 0 || bytes.byteLength > sizeLimit) {
+    throw new HttpError(400, "图片大小超出允许范围。");
+  }
   await verifyImage(bytes, expectedFormat);
 
   const id = crypto.randomUUID();
@@ -134,10 +138,19 @@ async function upload(request: Request, subject: string): Promise<Response> {
     await removeFile(temporary);
   }
 
-  return json(
-    { id, filename, contentType, size: bytes.byteLength } satisfies Attachment,
-    201,
-  );
+  return { id, filename, contentType, size: bytes.byteLength };
+}
+
+async function upload(request: Request, subject: string): Promise<Response> {
+  const contentType = request.headers.get("content-type")?.trim().toLowerCase() ?? "";
+  if (!formats.has(contentType)) {
+    throw new HttpError(415, "请上传 JPEG、PNG 或 WebP 图片。");
+  }
+  const filename = filenameFrom(request);
+  const bytes = await readBody(request, sizeLimit);
+  if (bytes.byteLength === 0) throw new HttpError(400, "图片不能为空。");
+  const attachment = await saveVerifiedAttachmentBytes(subject, filename, contentType, bytes);
+  return json(attachment, 201);
 }
 
 async function openAttachment(attachment: Attachment): Promise<Deno.FsFile> {
@@ -153,8 +166,25 @@ async function openAttachment(attachment: Attachment): Promise<Deno.FsFile> {
   throw new HttpError(404, "附件原件不可用。");
 }
 
-async function preview(id: string, subject: string): Promise<Response> {
-  const attachment = await findOwnedAttachment(db(), subject, id);
+async function findAccessibleAttachment(
+  user: LocalUser,
+  id: string,
+): Promise<Attachment | null> {
+  if (!uuid.test(id)) return null;
+  const owned = await findOwnedAttachment(db(), user.subject, id);
+  if (owned || user.role !== "admin") return owned;
+  return await db().queryOne<Attachment>(
+    `select distinct a.id, a.filename, a.content_type as "contentType", a.size
+       from local_attachments a
+       join reimbursement_attachments ra on ra.attachment_id = a.id
+       join reimbursements r on r.id = ra.reimbursement_id
+      where a.id = $1 and r.status <> 'draft'`,
+    [id],
+  );
+}
+
+async function preview(id: string, user: LocalUser): Promise<Response> {
+  const attachment = await findAccessibleAttachment(user, id);
   if (!attachment) throw new HttpError(404, "附件不存在或无权查看。");
   const encodedName = encodeURIComponent(attachment.filename).replace(
     /['()*]/g,
@@ -176,14 +206,14 @@ export async function handleLocalFiles(
 ): Promise<Response | null> {
   const path = new URL(request.url).pathname;
   if (path !== route && !path.startsWith(`${route}/`)) return null;
-  const subject = currentUser(request)?.subject;
-  if (!subject) throw new HttpError(401, "请先登录。");
+  const user = currentUser(request);
+  if (!user) throw new HttpError(401, "请先登录。");
 
   const method = path === route ? "POST" : "GET";
   if (request.method !== method) {
     return json({ error: `请使用 ${method} 请求。` }, 405, { allow: method });
   }
   return path === route
-    ? await upload(request, subject)
-    : await preview(path.slice(route.length + 1), subject);
+    ? await upload(request, user.subject)
+    : await preview(path.slice(route.length + 1), user);
 }
