@@ -75,3 +75,48 @@ export async function prepareRecognitionImage(source: Blob) {
     imageBase64: await encodeImage(image),
   };
 }
+
+// Keep supported originals intact unless they exceed the attachment limits.
+export async function prepareTicket(file: File) {
+  if (!file.size) throw Error("图片为空，请重新拍摄或选择。");
+  if (file.size > 40 * 1024 * 1024) throw Error("原图超过 40 MB，请先裁剪或截图。");
+  const type = await detectImageType(file);
+  if (
+    !type && !/^(image\/(avif|bmp|heic|heif|gif))$/i.test(file.type) &&
+    !(/\.(avif|bmp|heic|heif|gif)$/i.test(file.name))
+  ) throw Error("无法读取这张图片，请换用 JPG、PNG、WebP 或票据截图。");
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode().catch(() => {
+      throw Error("浏览器无法打开这张图片，请改用 JPG 或票据截图。");
+    });
+    if (type && file.size <= sourceImageLimit && img.naturalWidth * img.naturalHeight <= 40000000) {
+      const name = file.name.replace(/[\/\\]/g, "_");
+      return new File([file], name && name.length < 100 ? name : "receipt." + type.slice(6), {
+        type,
+      });
+    }
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw Error("请先将图片截图后再上传。");
+    for (const edge of [3600, 2700, 2000]) {
+      const scale = Math.min(1, edge / Math.max(img.naturalHeight, img.naturalWidth));
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const jpg = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, "image/jpeg", .91)
+      );
+      if (jpg && jpg.size <= sourceImageLimit) {
+        return new File([jpg], "receipt.jpg", { type: "image/jpeg" });
+      }
+    }
+    throw Error("无法压缩图片，请裁剪票据区域后重试。");
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}

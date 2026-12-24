@@ -1,3 +1,4 @@
+import { embedded } from "./embedded.ts";
 import { Pool, type PoolClient } from "@db/postgres";
 
 type Row = Record<string, unknown>;
@@ -50,6 +51,18 @@ let database: Db | undefined;
 
 export function db(): Db {
   if (database) return database;
+  const path = Deno.env.get("EMBEDDED_DB");
+  if (path) {
+    const connection = embedded(path);
+    database = {
+      ...connection,
+      async close() {
+        await connection.close();
+        database = undefined;
+      },
+    };
+    return database;
+  }
   const pool = new Pool(connectionUrl(), 8, true);
 
   async function withConnection<T>(run: (connection: Tx) => Promise<T>): Promise<T> {

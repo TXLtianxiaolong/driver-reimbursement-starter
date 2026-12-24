@@ -7,3 +7,4 @@ local-dist/
 node_modules/
 test-results/
 playwright-report/
+.tools/node_modules/

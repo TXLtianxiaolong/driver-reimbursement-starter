@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { describeError, loadViewer, logout, onSessionExpired, type Viewer } from "./api.ts";
 import { LocalLogin } from "./LocalLogin.tsx";
-import { RecognitionCheck } from "./RecognitionCheck.tsx";
+import { Work } from "./Work.tsx";
 
 export function App() {
   const [viewer, setViewer] = useState<Viewer | null | undefined>();
   const [attempt, setAttempt] = useState(0);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [signingOut, setSigningOut] = useState(false);
+  const [, setSigningOut] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -45,19 +45,6 @@ export function App() {
 
   return (
     <>
-      <header className="app-header">
-        <div className="shell header-content">
-          <h1>本地应用</h1>
-          {viewer && (
-            <div className="account">
-              {viewer.displayName && <span>{viewer.displayName}</span>}
-              <button type="button" disabled={signingOut} onClick={signOut}>
-                {signingOut ? "正在退出…" : "退出登录"}
-              </button>
-            </div>
-          )}
-        </div>
-      </header>
       <main className="shell main-content">
         {viewer === undefined
           ? (
@@ -95,7 +82,7 @@ export function App() {
           : (
             <>
               {error && <p className="error" role="alert">{error}</p>}
-              <RecognitionCheck />
+              <Work viewer={viewer} exit={signOut} />
             </>
           )}
       </main>

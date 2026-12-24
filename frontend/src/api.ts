@@ -2,6 +2,8 @@ import type { RecognitionResult } from "../../backend/model.ts";
 import { prepareRecognitionImage } from "./recognitionImage.ts";
 
 export type { RecognitionResult };
+export const portal = globalThis.location?.pathname.match(/^\/(driver|finance)\/?$/)?.[1] ?? "";
+const prefix = portal ? "/" + portal : "";
 
 export interface Viewer {
   subject: string;
@@ -29,8 +31,8 @@ export function describeError(cause: unknown): string {
   return cause instanceof Error ? cause.message : "操作失败，请重试。";
 }
 
-async function request<T>(path: string, init?: RequestInit, notifyOnUnauthorized = true) {
-  const response = await fetch(path, init);
+export async function request<T>(path: string, init?: RequestInit, notifyOnUnauthorized = true) {
+  const response = await fetch(prefix + path, init);
   if (response.status === 401 && notifyOnUnauthorized) {
     for (const listener of expiredListeners) listener();
     throw new Error("会话已过期，请重新登录。");
@@ -42,7 +44,7 @@ async function request<T>(path: string, init?: RequestInit, notifyOnUnauthorized
   return data as T;
 }
 
-function postJson<T>(path: string, data: object, notifyOnUnauthorized = true) {
+export function postJson<T>(path: string, data: object, notifyOnUnauthorized = true) {
   return request<T>(path, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -93,9 +95,10 @@ export function uploadAttachment(file: File) {
       "x-filename": encodeURIComponent(file.name),
     },
     body: file,
+    signal: AbortSignal.timeout(45000),
   });
 }
 
 export function attachmentUrl(id: string): string {
-  return `/api/attachments/${encodeURIComponent(id)}`;
+  return prefix + `/api/attachments/${encodeURIComponent(id)}`;
 }
