@@ -43,6 +43,9 @@ function connectionUrl(): string {
     throw new Error("DATABASE_URL 应指向回环地址上的专用 PostgreSQL 数据库。");
   }
   if (!url.searchParams.has("sslmode")) url.searchParams.set("sslmode", "disable");
+  // Keep timestamptz in UTC on the wire to avoid year rollover in the driver decoder.
+  const options = url.searchParams.get("options") ?? Deno.env.get("PGOPTIONS");
+  url.searchParams.set("options", [options, "--timezone=UTC"].filter(Boolean).join(" "));
   return url.href;
 }
 

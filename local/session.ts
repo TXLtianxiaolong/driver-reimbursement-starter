@@ -36,6 +36,18 @@ export function requireAdmin(request: Request): LocalUser {
   return user;
 }
 
+export function requireDriver(request: Request): LocalUser {
+  const user = requireUser(request);
+  if (user.role !== "user") throw new HttpError(403, "当前账号没有司机权限。");
+  return user;
+}
+
+export function requireFinance(request: Request): LocalUser {
+  const user = requireUser(request);
+  if (user.role !== "admin") throw new HttpError(403, "当前账号没有财务权限。");
+  return user;
+}
+
 function hex(bytes: Uint8Array): string {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
