@@ -153,7 +153,7 @@ async function openAttachment(attachment: Attachment): Promise<Deno.FsFile> {
   throw new HttpError(404, "附件原件不可用。");
 }
 
-async function preview(id: string, subject: string): Promise<Response> {
+export async function preview(id: string, subject: string): Promise<Response> {
   const attachment = await findOwnedAttachment(db(), subject, id);
   if (!attachment) throw new HttpError(404, "附件不存在或无权查看。");
   const encodedName = encodeURIComponent(attachment.filename).replace(
