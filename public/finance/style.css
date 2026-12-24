@@ -1,0 +1,63 @@
+/* 财务端布局（A 商务蓝主题）：只写布局与配色引用，组件类（.card/.btn/.badge/
+   .modal-mask/.modal/.check/.sum/.toast/.lightbox）全部复用 /style.css 共享契约。 */
+.finance-container { max-width: 1200px; }
+
+/* 分类 Tab（带计数） */
+.tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.tab { border: 1px solid var(--border); background: var(--card); border-radius: var(--btn-radius); padding: 10px 18px; font-size: 14px; cursor: pointer; color: var(--muted); font-family: inherit; box-shadow: var(--shadow); }
+.tab:hover { border-color: var(--primary); color: var(--primary); }
+.tab.active { border-color: var(--primary); color: var(--primary); font-weight: 600; background: var(--primary-soft); }
+.tab .count { display: inline-block; min-width: 22px; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--chip); color: var(--muted); font-size: 12px; text-align: center; }
+.tab.active .count { background: var(--primary); color: var(--primary-text); }
+
+/* 筛选条 */
+.filter-bar { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+.filter-item { flex: 1; min-width: 160px; }
+.filter-item label { margin-top: 0; }
+.filter-actions { display: flex; gap: 8px; padding-bottom: 1px; }
+
+/* 列表：行悬停复用共享 table 样式，行可点进详情；操作列走行内快捷按钮（D16） */
+.table-card { padding: 6px 10px; overflow-x: auto; }
+#listBody tr { cursor: pointer; }
+#listBody td.amount { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.row-actions { display: flex; gap: 6px; white-space: nowrap; }
+#emptyTip { padding: 10px 6px; }
+
+/* 详情 */
+.detail-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.detail-head h2 { margin: 0; font-size: 18px; }
+.detail-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 14px; align-items: start; }
+@media (max-width: 900px) { .detail-grid { grid-template-columns: 1fr; } }
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; }
+.field-grid .field { padding: 6px 0; border-bottom: 1px dashed var(--border); }
+.field .k { font-size: 12px; color: var(--muted); }
+.field .v { font-size: 14px; margin-top: 2px; word-break: break-all; }
+.card h3 { margin: 0 0 10px; font-size: 15px; }
+
+/* 照片 */
+.photo-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.photo-thumb { width: 120px; height: 120px; object-fit: cover; border: 1px solid var(--border); border-radius: var(--btn-radius); cursor: zoom-in; background: var(--chip); }
+
+/* 状态横幅：拒绝原因 / 打款核对 / 已付款信息（配色引用主题变量） */
+.reject-banner { background: var(--danger-soft); color: var(--danger); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 12px; font-size: 14px; }
+.pay-check { background: var(--primary-soft); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px; }
+.pay-check .note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+.pay-check.compact { margin-bottom: 10px; }
+.pay-check.compact .field-grid .field { border-bottom-color: var(--border); }
+.paid-info { background: var(--ok-soft); color: var(--ok); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 12px; font-size: 14px; }
+
+/* 操作条 */
+.action-bar { display: flex; gap: 10px; margin: 12px 0; }
+
+/* 弹窗内补充说明（弹窗骨架复用共享 .modal 系列） */
+.modal-note { margin: 10px 0 0; }
+.modal-body textarea { resize: vertical; }
+
+/* 历史时间线（倒序，D7） */
+.timeline { list-style: none; margin: 0; padding: 0; }
+.timeline li { position: relative; padding: 0 0 14px 18px; border-left: 2px solid var(--border); margin-left: 6px; }
+.timeline li:last-child { border-left-color: transparent; padding-bottom: 0; }
+.timeline li::before { content: ""; position: absolute; left: -6px; top: 3px; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); }
+.timeline .t-head { font-size: 14px; }
+.timeline .t-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.timeline .t-detail { font-size: 13px; color: var(--muted); margin-top: 4px; background: var(--chip); border-radius: var(--btn-radius); padding: 6px 10px; }

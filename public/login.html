@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录 - 司机垫付费用报销</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="topbar"><h1>登录</h1></div>
+<div class="container" style="max-width:420px">
+  <div class="card">
+    <p class="muted">使用公司已有账号登录（当前为演示账号适配层）。</p>
+    <label>账号</label><input id="username" autocomplete="username">
+    <label>密码</label><input id="password" type="password" autocomplete="current-password">
+    <p class="error-text" id="err"></p>
+    <p><button class="btn" id="loginBtn" style="width:100%">登录</button></p>
+    <p class="muted">司机 zhangsan/123456 · 财务 caiwu/123456</p>
+  </div>
+</div>
+<script src="/common.js"></script>
+<script>
+const btn = document.getElementById('loginBtn');
+async function doLogin() {
+  document.getElementById('err').textContent = '';
+  btn.disabled = true;
+  try {
+    const r = await api('/api/auth/login', { method: 'POST', body: {
+      username: document.getElementById('username').value.trim(),
+      password: document.getElementById('password').value,
+    }});
+    setSession(r.token, r.user);
+    location.href = homeFor(r.user.role);
+  } catch (e) {
+    document.getElementById('err').textContent = e.message;
+    btn.disabled = false;
+  }
+}
+btn.addEventListener('click', doLogin);
+document.getElementById('password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+</script>
+</body>
+</html>

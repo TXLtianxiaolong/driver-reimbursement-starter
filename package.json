@@ -1,0 +1,23 @@
+{
+  "name": "driver-expense-reimbursement",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "司机垫付费用报销系统（OpenSpec change: add-driver-expense-reimbursement）",
+  "scripts": {
+    "start": "node server/index.js",
+    "seed": "node server/seed.js --sample",
+    "test": "node --test \"tests/**/*.test.js\"",
+    "test:kernel": "node --test \"tests/kernel/*.test.js\"",
+    "test:driver": "node --test \"tests/driver/*.test.js\"",
+    "test:finance": "node --test \"tests/finance/*.test.js\"",
+    "test:notifications": "node --test \"tests/notifications/*.test.js\"",
+    "test:e2e": "node --test \"tests/e2e/*.test.js\""
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@fission-ai/openspec": "^2.4.2"
+  }
+}

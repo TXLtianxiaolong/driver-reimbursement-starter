@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>系统告警 - 司机垫付费用报销</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+.alert-kind { font-size: 12px; background: #ffe1dc; color: #a3271a; }
+.alert-detail { font-size: 12px; color: #888; margin-top: 6px; word-break: break-all; }
+.empty { text-align: center; color: #888; padding: 40px 0; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>系统告警</h1>
+  <span class="who"><span id="who"></span> <a href="#" id="logoutLink">退出</a></span>
+</div>
+<div class="container">
+  <div class="card">
+    <p class="muted">通知发送多次重试仍失败等异常会在此告警（D4）。列表按时间倒序。</p>
+    <button class="btn secondary" id="refreshBtn">刷新</button>
+    <p class="error-text" id="err"></p>
+  </div>
+  <div id="list"></div>
+</div>
+<script src="/common.js"></script>
+<script>
+const user = requireLogin('admin');
+if (user) {
+  document.getElementById('who').textContent = user.name;
+  document.getElementById('logoutLink').addEventListener('click', (e) => { e.preventDefault(); logout(); });
+  document.getElementById('refreshBtn').addEventListener('click', load);
+  load();
+}
+const KIND_LABELS = { notification_failed: '通知发送失败' };
+async function load() {
+  const err = document.getElementById('err');
+  err.textContent = '';
+  try {
+    const r = await api('/api/admin/alerts');
+    render(r.alerts || []);
+  } catch (e) {
+    err.textContent = e.message || '加载失败，请稍后重试';
+  }
+}
+function render(alerts) {
+  const list = document.getElementById('list');
+  if (!alerts.length) {
+    list.innerHTML = '<div class="card empty">暂无告警，系统运行正常。</div>';
+    return;
+  }
+  list.innerHTML = alerts.map((a) => `<div class="card">
+    <div><span class="badge alert-kind">${esc(KIND_LABELS[a.kind] || a.kind)}</span>
+      <span class="muted" style="margin-left:8px">${esc(fmtTime(a.createdAt))}</span></div>
+    <p style="margin:8px 0 0;font-size:14px">${esc(a.message)}</p>
+    ${a.detail ? `<div class="alert-detail">详情：${esc(JSON.stringify(a.detail))}</div>` : ''}
+  </div>`).join('');
+}
+</script>
+</body>
+</html>

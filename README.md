@@ -1,47 +1,124 @@
-# 本地 Web 应用
+# 司机垫付费用报销系统
 
-## 本地启动
+司机手机端聊天提交报销 → 财务电脑端审核 → 线下打款后手动标记已付款。
+规格与任务拆分见 `openspec/changes/add-driver-expense-reimbursement/`，
+需求原文见 `docs/司机垫付费用报销需求文档.md`，并行开发边界见 `docs/开发约定.md`。
 
-准备 Deno 2.8 和 PostgreSQL 16。从仓库根目录执行。
+## 快速开始
 
-```sh
-cp -n .env.local.example .env.local
-docker compose up -d --wait postgres
-deno task build
-deno task start
+```bash
+npm install        # 已包含 express 与 openspec CLI（dev）
+npm run seed       # 初始化演示账号 + 4 张样例报销单（可选）
+npm start          # http://localhost:3000
 ```
 
-打开 <http://127.0.0.1:8001/>。应用启动时执行数据库迁移并创建测试账号。已有本机数据库时，填写 `DATABASE_URL` 并继续使用现有数据库服务。升级已有安装时，保留原来的数据库地址和 `APP_UPLOAD_DIR`，即可继续使用已有账号和文件。
+演示账号（公司账号体系的适配层模拟，见 design D9）：
 
-| 测试账号 | 密码 |
-| --- | --- |
-| `user` | `user-local` |
-| `admin` | `admin-local` |
-| `user2` | `user2-local` |
+| 账号 | 密码 | 角色 | 入口 |
+| --- | --- | --- | --- |
+| zhangsan | 123456 | 司机（张三） | /driver/ |
+| lisi | 123456 | 司机（李四） | /driver/ |
+| caiwu | 123456 | 财务（王芳） | /finance/ |
+| admin | admin123 | 管理员 | /admin/ |
 
-在 `.env.local` 设置 `APP_SEED_SECOND_USER=1` 并重启后，可使用 `user2`。
+## 界面风格（2026-12-24 选定）
 
-## 模型配置
+- 司机端（含通知页）：**微信绿聊天风**——聊天问答式引导提交：发照片+一句话，助手逐项追问缺失信息（快捷回复：今天/昨天、上次车牌、跳过运单号），补齐后核对卡一键提交。
+- 财务端/登录/管理端：**商务蓝清爽风**——审核通过须勾选两项人工核对；待付款列表「查看」旁可直接「标记已付款」，待审核行可直接「通过/退回」。
+- **运单号为选填**（D14）；重复检查时空值与空值视为相同。
+- 风格预览页：/style-preview/（四套风格对比）。
 
-在 `.env.local` 填写以下变量，然后重启应用。
+## 演示走查路径（对应需求文档 §8）
 
-| 变量 | 用途 |
-| --- | --- |
-| `LLM_BASE_URL` | OpenAI 兼容接口基址，通常以 `/v1` 结尾 |
-| `LLM_API_KEY` | 模型服务密钥 |
-| `LLM_TEXT_MODEL` | 文本模型名 |
-| `LLM_VISION_MODEL` | 支持图片输入的模型名 |
+1. 司机登录 → 聊天框发送如「高速费 120元 2026-12-20 京A12345 运单号YD20261220001」+ 票据照片 → 核对页确认/修改 → 提交。
+2. 少填信息直接提交 → 逐项缺失提示 → 补齐后提交。
+3. 再提交一张四要素相同的单 → 重复提示 → 继续提交或返回修改。
+4. 财务登录 → 待审核列表 → 详情审核不通过（必填原因）→ 司机通知含原因 → 司机原单修改重提。
+5. 财务审核通过 → 待付款 → 线下打款后「标记已付款」→ 司机收到付款通知（/driver/notifications.html）。
+6. 并发：司机先改 → 财务旧页面审核被拒并提示刷新；财务先审 → 司机保存提示「已审核，请查看最新状态」。
 
-登录后可在「识别验证」输入文本或选择图片。开发时可从 `frontend/src/api.ts` 调用 `recognizeText(message, instructions?)` 和 `recognizeImage(file, instructions?)`。默认结果为包含 `text` 的 JSON 对象。传入 `instructions` 可指定提取字段。缺少配置或调用失败时返回 `null`。
+## 测试
 
-## 开发与检查
-
-`frontend/src/` 是 React 前端，`local/server.ts` 是本地服务入口，`local/migrations/` 存放数据库迁移。
-
-```sh
-deno task check
-deno task build
-deno test --allow-env backend/model_test.ts
+```bash
+npm test                 # 全量（内核/司机/财务/通知/端到端）
+npm run test:kernel      # 状态机、权限、校验、重复、乐观锁、照片、outbox
+npm run test:driver      # 任务组 3/4/5
+npm run test:finance     # 任务组 6/7/8
+npm run test:notifications  # 任务组 9
+npm run test:e2e         # 任务组 10（需求 §8 验收场景 + 并发双路径）
 ```
 
-代码协作约定见 [AGENTS.md](AGENTS.md)。
+## 架构
+
+- `server/kernel/`：状态机（D12）、七项必填与格式校验、重复检查（D2）、乐观锁（D11）、
+  修改截止点（D1）、单据权限、历史记录（D7）、照片上限（D8）、outbox（D13）。
+- `server/driver/`：聊天提交、识别适配层（D10，当前为规则解析 mock，可替换真实 OCR）、核对/修改/重提。
+- `server/finance/`：四类列表与筛选（D5 按费用日期）、审核（原因必填）、标记已付款（留痕）。
+- `server/notifications/`：outbox 派发、重试与失败告警（D4）、站内通知渠道（真实 IM 渠道可插拔）。
+- `public/`：司机手机端、财务电脑端、通知页、管理员告警页（原生 HTML/JS，无构建）。
+- 存储：SQLite（`data/app.db`，node:sqlite）；照片存库内 BLOB。
+
+## 待业务确认（tasks.md 任务组 1，design D1–D9）
+
+当前按 design.md 默认方案实现：修改截止点=财务提交审核（D1）、重复检查限同司机四状态（D2）、
+不记录收款信息（D3）、站内通知+重试+告警（D4）、日期筛选=费用日期（D5）、管理员授财务角色（D6）、
+历史倒序展示（D7）、照片上限 5 张（D8）、账号/车牌/运单格式校验（D9）。
+业务确认后如结论不同，按 tasks.md 对应任务调整局部实现。 # 司机垫付费用报销系统
+
+司机手机端聊天提交报销 → 财务电脑端审核 → 线下打款后手动标记已付款。
+规格与任务拆分见 `openspec/changes/add-driver-expense-reimbursement/`，
+需求原文见 `docs/司机垫付费用报销需求文档.md`，并行开发边界见 `docs/开发约定.md`。
+
+## 快速开始
+
+```bash
+npm install        # 已包含 express 与 openspec CLI（dev）
+npm run seed       # 初始化演示账号 + 4 张样例报销单（可选）
+npm start          # http://localhost:3000
+```
+
+演示账号（公司账号体系的适配层模拟，见 design D9）：
+
+| 账号 | 密码 | 角色 | 入口 |
+| --- | --- | --- | --- |
+| zhangsan | 123456 | 司机（张三） | /driver/ |
+| lisi | 123456 | 司机（李四） | /driver/ |
+| caiwu | 123456 | 财务（王芳） | /finance/ |
+| admin | admin123 | 管理员 | /admin/ |
+
+## 演示走查路径（对应需求文档 §8）
+
+1. 司机登录 → 聊天框发照片+「报销高速费」→ 按助手提问逐项回答（金额/日期/车牌，运单号可跳过）→ 核对卡确认提交。
+2. 少填信息直接提交 → 逐项缺失提示 → 补齐后提交。
+3. 再提交一张四要素相同的单 → 重复提示 → 继续提交或返回修改。
+4. 财务登录 → 待审核列表 → 详情审核不通过（必填原因）→ 司机通知含原因 → 司机原单修改重提。
+5. 财务审核通过 → 待付款 → 线下打款后「标记已付款」→ 司机收到付款通知（/driver/notifications.html）。
+6. 并发：司机先改 → 财务旧页面审核被拒并提示刷新；财务先审 → 司机保存提示「已审核，请查看最新状态」。
+
+## 测试
+
+```bash
+npm test                 # 全量（内核/司机/财务/通知/端到端）
+npm run test:kernel      # 状态机、权限、校验、重复、乐观锁、照片、outbox
+npm run test:driver      # 任务组 3/4/5
+npm run test:finance     # 任务组 6/7/8
+npm run test:notifications  # 任务组 9
+npm run test:e2e         # 任务组 10（需求 §8 验收场景 + 并发双路径）
+```
+
+## 架构
+
+- `server/kernel/`：状态机（D12）、七项必填与格式校验、重复检查（D2）、乐观锁（D11）、
+  修改截止点（D1）、单据权限、历史记录（D7）、照片上限（D8）、outbox（D13）。
+- `server/driver/`：聊天提交、识别适配层（D10，当前为规则解析 mock，可替换真实 OCR）、核对/修改/重提。
+- `server/finance/`：四类列表与筛选（D5 按费用日期）、审核（原因必填）、标记已付款（留痕）。
+- `server/notifications/`：outbox 派发、重试与失败告警（D4）、站内通知渠道（真实 IM 渠道可插拔）。
+- `public/`：司机手机端、财务电脑端、通知页、管理员告警页（原生 HTML/JS，无构建）。
+- 存储：SQLite（`data/app.db`，node:sqlite）；照片存库内 BLOB。
+
+## 待业务确认（tasks.md 任务组 1，design D1–D9）
+
+当前按 design.md 默认方案实现：修改截止点=财务提交审核（D1）、重复检查限同司机四状态（D2）、
+不记录收款信息（D3）、站内通知+重试+告警（D4）、日期筛选=费用日期（D5）、管理员授财务角色（D6）、
+历史倒序展示（D7）、照片上限 5 张（D8）、账号/车牌/运单格式校验（D9）。
+业务确认后如结论不同，按 tasks.md 对应任务调整局部实现。

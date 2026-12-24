@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>票据样张</title>
+<style>
+body { margin:0; background:#444; font-family:"Microsoft YaHei",sans-serif; }
+.receipt { width:640px; height:880px; background:#fffdf6; border:2px solid #d8d2c0; margin:20px; position:relative; padding:40px 48px; box-sizing:border-box; }
+.receipt h1 { text-align:center; color:#8a2b1e; font-size:38px; margin:10px 0 6px; letter-spacing:4px; }
+.receipt .sub { text-align:center; color:#666; font-size:20px; margin-bottom:22px; }
+.receipt hr { border:none; border-top:2px dashed #b9b19c; margin:18px 0; }
+.row { display:flex; font-size:24px; margin:26px 0; }
+.row .k { width:180px; color:#777; }
+.row .v { color:#222; font-weight:500; }
+.total { color:#8a2b1e; font-size:32px; font-weight:bold; margin-top:26px; }
+.stamp { position:absolute; right:70px; bottom:130px; width:184px; height:184px; border:5px solid rgba(210,50,40,.8); border-radius:50%; transform:rotate(-11deg); display:flex; flex-direction:column; align-items:center; justify-content:center; color:rgba(210,50,40,.85); }
+.stamp .star { font-size:34px; line-height:1; }
+.stamp .t1 { font-size:21px; font-weight:bold; margin-top:6px; }
+.stamp .t2 { font-size:17px; margin-top:5px; }
+.foot { position:absolute; bottom:22px; left:0; right:0; text-align:center; color:#999; font-size:16px; }
+</style>
+</head>
+<body>
+<div class="receipt" id="r1">
+  <h1>车辆通行费发票</h1><div class="sub">高速公路通行费电子票据</div><hr>
+  <div class="row"><span class="k">发票代码</span><span class="v">011002600111</span></div>
+  <div class="row"><span class="k">开票日期</span><span class="v">2026-12-20</span></div>
+  <div class="row"><span class="k">车牌号码</span><span class="v">京A12345</span></div>
+  <div class="row"><span class="k">通行路段</span><span class="v">G6 京藏高速</span></div>
+  <div class="row"><span class="k">通行时间</span><span class="v">2026-12-20 09:42</span></div>
+  <div class="row"><span class="k">支付方式</span><span class="v">ETC 记账</span></div>
+  <hr><div class="total">合计金额&nbsp;&nbsp;¥120.00</div>
+  <div class="stamp"><span class="star">★</span><span class="t1">通行费发票</span><span class="t2">发票专用章</span></div>
+  <div class="foot">本票据为演示样张 · 司机垫付费用报销系统</div>
+</div>
+<div class="receipt" id="r2">
+  <h1>加油费发票</h1><div class="sub">成品油销售统一发票</div><hr>
+  <div class="row"><span class="k">发票号码</span><span class="v">08866123</span></div>
+  <div class="row"><span class="k">开票日期</span><span class="v">2026-12-18</span></div>
+  <div class="row"><span class="k">车牌号码</span><span class="v">京A12345</span></div>
+  <div class="row"><span class="k">油品型号</span><span class="v">92# 汽油</span></div>
+  <div class="row"><span class="k">数量</span><span class="v">45.6 升</span></div>
+  <div class="row"><span class="k">单价</span><span class="v">7.68 元/升</span></div>
+  <hr><div class="total">合计金额&nbsp;&nbsp;¥350.00</div>
+  <div class="stamp"><span class="star">★</span><span class="t1">加油站发票</span><span class="t2">发票专用章</span></div>
+  <div class="foot">本票据为演示样张 · 司机垫付费用报销系统</div>
+</div>
+<div class="receipt" id="r3">
+  <h1>停车费小票</h1><div class="sub">城市停车管理收费凭证</div><hr>
+  <div class="row"><span class="k">小票编号</span><span class="v">TC20261219003</span></div>
+  <div class="row"><span class="k">日期</span><span class="v">2026-12-19</span></div>
+  <div class="row"><span class="k">车牌号码</span><span class="v">京B67890</span></div>
+  <div class="row"><span class="k">停车场</span><span class="v">物流园 B 区</span></div>
+  <div class="row"><span class="k">入场</span><span class="v">2026-12-19 08:15</span></div>
+  <div class="row"><span class="k">出场</span><span class="v">2026-12-19 12:40</span></div>
+  <hr><div class="total">合计金额&nbsp;&nbsp;¥20.00</div>
+  <div class="stamp"><span class="star">★</span><span class="t1">停车收费</span><span class="t2">发票专用章</span></div>
+  <div class="foot">本票据为演示样张 · 司机垫付费用报销系统</div>
+</div>
+<div class="receipt" id="r4">
+  <h1>充电服务费小票</h1><div class="sub">新能源车辆充电结算凭证</div><hr>
+  <div class="row"><span class="k">小票编号</span><span class="v">CD20261215004</span></div>
+  <div class="row"><span class="k">日期</span><span class="v">2026-12-15</span></div>
+  <div class="row"><span class="k">车牌号码</span><span class="v">京B67890</span></div>
+  <div class="row"><span class="k">充电站</span><span class="v">物流园快充站 3 号桩</span></div>
+  <div class="row"><span class="k">充电量</span><span class="v">52.4 度</span></div>
+  <div class="row"><span class="k">结算方式</span><span class="v">扫码支付</span></div>
+  <hr><div class="total">合计金额&nbsp;&nbsp;¥88.00</div>
+  <div class="stamp"><span class="star">★</span><span class="t1">充电结算</span><span class="t2">发票专用章</span></div>
+  <div class="foot">本票据为演示样张 · 司机垫付费用报销系统</div>
+</div>
+</body>
+</html>
