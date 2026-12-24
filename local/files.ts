@@ -140,7 +140,7 @@ async function upload(request: Request, subject: string): Promise<Response> {
   );
 }
 
-async function openAttachment(attachment: Attachment): Promise<Deno.FsFile> {
+export async function openAttachment(attachment: Attachment): Promise<Deno.FsFile> {
   for (const directory of previewDirectories) {
     const path = join(directory, attachment.id);
     try {
@@ -153,8 +153,15 @@ async function openAttachment(attachment: Attachment): Promise<Deno.FsFile> {
   throw new HttpError(404, "附件原件不可用。");
 }
 
-async function preview(id: string, subject: string): Promise<Response> {
-  const attachment = await findOwnedAttachment(db(), subject, id);
+async function preview(id: string, subject: string, finance: boolean): Promise<Response> {
+  let attachment = await findOwnedAttachment(db(), subject, id);
+  if (!attachment && finance && uuid.test(id)) {
+    attachment = await db().queryOne<Attachment>(
+      `select id,filename,content_type as "contentType",size from local_attachments a
+    where a.id=$1 and exists(select 1 from claim_events where snapshot->>'receipt'=a.id::text or (snapshot->'extraReceipts') ? a.id::text)`,
+      [id],
+    );
+  }
   if (!attachment) throw new HttpError(404, "附件不存在或无权查看。");
   const encodedName = encodeURIComponent(attachment.filename).replace(
     /['()*]/g,
@@ -185,5 +192,5 @@ export async function handleLocalFiles(
   }
   return path === route
     ? await upload(request, subject)
-    : await preview(path.slice(route.length + 1), subject);
+    : await preview(path.slice(route.length + 1), subject, currentUser(request)?.role === "admin");
 }

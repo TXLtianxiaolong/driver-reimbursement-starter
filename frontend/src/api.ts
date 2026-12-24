@@ -29,20 +29,24 @@ export function describeError(cause: unknown): string {
   return cause instanceof Error ? cause.message : "操作失败，请重试。";
 }
 
-async function request<T>(path: string, init?: RequestInit, notifyOnUnauthorized = true) {
+export class ConflictError extends Error {}
+export async function request<T>(path: string, init?: RequestInit, notifyOnUnauthorized = true) {
   const response = await fetch(path, init);
   if (response.status === 401 && notifyOnUnauthorized) {
     for (const listener of expiredListeners) listener();
     throw new Error("会话已过期，请重新登录。");
   }
   const data = await response.json().catch(() => null);
+  if (response.status === 409) {
+    throw new ConflictError(data?.error || "记录已变更，请查看最新版本。");
+  }
   if (!response.ok || data === null) {
     throw new Error(data?.error || "操作失败，请重试。");
   }
   return data as T;
 }
 
-function postJson<T>(path: string, data: object, notifyOnUnauthorized = true) {
+export function postJson<T>(path: string, data: object, notifyOnUnauthorized = true) {
   return request<T>(path, {
     method: "POST",
     headers: { "content-type": "application/json" },

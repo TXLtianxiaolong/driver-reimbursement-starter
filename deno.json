@@ -16,9 +16,10 @@
     "lib": ["deno.ns", "dom", "dom.iterable", "esnext"]
   },
   "tasks": {
+    "review": "deno run --env-file=../.env.review --allow-env=QWEN_REVIEW_KEY --allow-net=dashscope.aliyuncs.com:443 tools/review.ts",
     "build": "deno bundle --platform browser --minify -o local-dist/assets/app.js frontend/src/main.tsx",
-    "start": "deno run --env-file=.env.local --allow-env --allow-net --allow-read --allow-write --allow-ffi local/server.ts",
-    "check": "deno lint && deno check local/server.ts frontend/src/main.tsx"
+    "start": "deno run --env-file=.env.local --allow-env --allow-net --allow-read --allow-write --allow-ffi --allow-run=powershell.exe local/server.ts",
+    "check": "deno lint && deno check local/server.ts frontend/src/main.tsx tools/review.ts"
   },
   "fmt": {
     "lineWidth": 100,

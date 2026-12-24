@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { describeError, loadViewer, logout, onSessionExpired, type Viewer } from "./api.ts";
 import { LocalLogin } from "./LocalLogin.tsx";
-import { RecognitionCheck } from "./RecognitionCheck.tsx";
+import { Workspace } from "./Workspace.tsx";
 
 export function App() {
   const [viewer, setViewer] = useState<Viewer | null | undefined>();
@@ -47,12 +47,17 @@ export function App() {
     <>
       <header className="app-header">
         <div className="shell header-content">
-          <h1>本地应用</h1>
+          <h1>
+            <i className="mark">途</i> 途账{" "}
+            <small>
+              {viewer ? viewer.role === "admin" ? "财务工作台" : "司机端" : "司机费用报销"}
+            </small>
+          </h1>
           {viewer && (
             <div className="account">
               {viewer.displayName && <span>{viewer.displayName}</span>}
               <button type="button" disabled={signingOut} onClick={signOut}>
-                {signingOut ? "正在退出…" : "退出登录"}
+                {signingOut ? "正在退出…" : "退出"}
               </button>
             </div>
           )}
@@ -95,7 +100,7 @@ export function App() {
           : (
             <>
               {error && <p className="error" role="alert">{error}</p>}
-              <RecognitionCheck />
+              <Workspace viewer={viewer} />
             </>
           )}
       </main>

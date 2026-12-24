@@ -1,3 +1,4 @@
+import { windowsOcr } from "../local/ocr.ts";
 import { HttpError, json, readJson } from "../local/http.ts";
 import { currentUser } from "../local/session.ts";
 import { createRecognitionModel, MAX_IMAGE_BASE64_LENGTH, validateImage } from "./model.ts";
@@ -41,5 +42,8 @@ export async function handleRecognition(request: Request, path: string): Promise
     throw new HttpError(400, "请选择不超过 700 KiB 的 JPEG、PNG 或 WebP 识别图片。");
   }
   model ??= createRecognitionModel();
-  return json({ result: await model.recognizeImage(contentType, imageBase64, task) });
+  return json({
+    result: await model.recognizeImage(contentType, imageBase64, task) ??
+      await windowsOcr(imageBase64),
+  });
 }

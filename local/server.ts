@@ -1,3 +1,5 @@
+import { handleClaims, retryInbox } from "./claims.ts";
+import { backfillChecks } from "./receipt-checks.ts";
 import { handleRecognition } from "../backend/recognition.ts";
 import { db } from "./db.ts";
 import { handleLocalFiles, initializeLocalFiles } from "./files.ts";
@@ -36,6 +38,7 @@ async function main(): Promise<void> {
   try {
     await migrate();
     await seedAccounts();
+    await backfillChecks();
   } catch (error) {
     console.error("本地数据库初始化失败", {
       errorType: error instanceof Error ? error.name : typeof error,
@@ -64,7 +67,7 @@ async function main(): Promise<void> {
           }
           await attachSession(request);
           const response = await handleSession(request, path) ??
-            await handleLocalFiles(request) ??
+            await handleClaims(request, path) ?? await handleLocalFiles(request) ??
             await handleRecognition(request, path);
           return response ?? json({ error: "接口不存在。" }, 404);
         }
@@ -88,7 +91,10 @@ async function main(): Promise<void> {
       }
     },
   );
+  void retryInbox();
+  const retryTimer = setInterval(retryInbox, 5000);
   await server.finished;
+  clearInterval(retryTimer);
   await db().close();
 }
 
