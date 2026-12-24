@@ -1,4 +1,12 @@
 import type { RecognitionResult } from "../../backend/model.ts";
+import type {
+  DuplicateCandidate,
+  NotificationItem,
+  ReimbursementDraft,
+  ReimbursementEvent,
+  ReimbursementListResponse,
+  ReimbursementRecord,
+} from "../../backend/reimbursement.ts";
 import { prepareRecognitionImage } from "./recognitionImage.ts";
 
 export type { RecognitionResult };
@@ -14,6 +22,22 @@ export interface Attachment {
   filename: string;
   contentType: string;
   size: number;
+}
+
+export interface DriverOption {
+  subject: string;
+  username: string;
+  displayName: string;
+}
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly data: Record<string, unknown> | null,
+  ) {
+    super(message);
+  }
 }
 
 const expiredListeners = new Set<() => void>();
@@ -33,11 +57,15 @@ async function request<T>(path: string, init?: RequestInit, notifyOnUnauthorized
   const response = await fetch(path, init);
   if (response.status === 401 && notifyOnUnauthorized) {
     for (const listener of expiredListeners) listener();
-    throw new Error("会话已过期，请重新登录。");
+    throw new ApiError("会话已过期，请重新登录。", 401, null);
   }
   const data = await response.json().catch(() => null);
   if (!response.ok || data === null) {
-    throw new Error(data?.error || "操作失败，请重试。");
+    throw new ApiError(
+      data?.error || "操作失败，请重试。",
+      response.status,
+      data && typeof data === "object" ? data as Record<string, unknown> : null,
+    );
   }
   return data as T;
 }
@@ -48,6 +76,14 @@ function postJson<T>(path: string, data: object, notifyOnUnauthorized = true) {
     headers: { "content-type": "application/json" },
     body: JSON.stringify(data),
   }, notifyOnUnauthorized);
+}
+
+function patchJson<T>(path: string, data: object) {
+  return request<T>(path, {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(data),
+  });
 }
 
 export async function loadViewer(signal?: AbortSignal): Promise<Viewer | null> {
@@ -98,4 +134,106 @@ export function uploadAttachment(file: File) {
 
 export function attachmentUrl(id: string): string {
   return `/api/attachments/${encodeURIComponent(id)}`;
+}
+
+export interface ReimbursementListParams {
+  status?: string;
+  driver?: string;
+  expenseType?: string;
+  from?: string;
+  to?: string;
+}
+
+function queryString(params: ReimbursementListParams): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value) search.set(key, value);
+  }
+  const text = search.toString();
+  return text ? `?${text}` : "";
+}
+
+export function listReimbursements(params: ReimbursementListParams = {}) {
+  return request<ReimbursementListResponse>(
+    `/api/reimbursements${queryString(params)}`,
+  );
+}
+
+export interface ReimbursementPayload extends ReimbursementDraft {
+  allowDuplicate?: boolean;
+}
+
+export function createReimbursement(payload: ReimbursementPayload) {
+  return request<
+    {
+      created: boolean;
+      record?: ReimbursementRecord;
+      duplicates?: DuplicateCandidate[];
+    }
+  >("/api/reimbursements", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getReimbursement(id: string) {
+  return request<{ record: ReimbursementRecord; events: ReimbursementEvent[] }>(
+    `/api/reimbursements/${encodeURIComponent(id)}`,
+  );
+}
+
+export function updateReimbursement(
+  id: string,
+  payload: ReimbursementDraft & { version: number },
+) {
+  return patchJson<{ record: ReimbursementRecord }>(
+    `/api/reimbursements/${encodeURIComponent(id)}`,
+    payload,
+  );
+}
+
+export function resubmitReimbursement(
+  id: string,
+  payload: { version: number; allowDuplicate?: boolean },
+) {
+  return postJson<
+    {
+      resubmitted: boolean;
+      record?: ReimbursementRecord;
+      duplicates?: DuplicateCandidate[];
+    }
+  >(`/api/reimbursements/${encodeURIComponent(id)}/resubmit`, payload);
+}
+
+export function reviewReimbursement(
+  id: string,
+  payload: { version: number; decision: "approved" | "rejected"; reason?: string },
+) {
+  return postJson<{ record: ReimbursementRecord }>(
+    `/api/reimbursements/${encodeURIComponent(id)}/review`,
+    payload,
+  );
+}
+
+export function payReimbursement(id: string, payload: { version: number }) {
+  return postJson<{ record: ReimbursementRecord }>(
+    `/api/reimbursements/${encodeURIComponent(id)}/pay`,
+    payload,
+  );
+}
+
+export function listDrivers() {
+  return request<{ items: DriverOption[] }>("/api/reimbursements/drivers");
+}
+
+export function listNotifications() {
+  return request<{ items: NotificationItem[]; unreadCount: number }>("/api/notifications");
+}
+
+export function markNotificationsRead(ids?: string[]) {
+  return postJson<{ unreadCount: number }>(
+    "/api/notifications/read",
+    ids ? { ids } : {},
+  );
 }

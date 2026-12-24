@@ -32,35 +32,44 @@ export function LocalLogin(
 
   return (
     <section className="panel login" aria-labelledby="login-heading">
-      <h2 id="login-heading">登录</h2>
-      {notice && <p className="notice" role="status">{notice}</p>}
-      <form className="form" onSubmit={signIn}>
-        <label>
-          用户名
-          <input
-            name="username"
-            autoComplete="username"
-            autoCapitalize="none"
-            spellCheck={false}
-            disabled={pending}
-            required
-          />
-        </label>
-        <label>
-          密码
-          <input
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            disabled={pending}
-            required
-          />
-        </label>
-        {error && <p className="error" role="alert">{error}</p>}
-        <button className="primary" type="submit" disabled={pending}>
-          {pending ? "正在登录…" : "登录"}
-        </button>
-      </form>
+      <div className="login-hero">
+        <span className="hero-mark" aria-hidden="true">报</span>
+        <h2 id="login-heading">欢迎使用报销助手</h2>
+        <p>登录后发送费用描述或票据照片，自动整理报销单，财务在线审核。</p>
+      </div>
+      <div className="login-form">
+        {notice && <p className="notice" role="status">{notice}</p>}
+        <form className="form" onSubmit={signIn}>
+          <label>
+            用户名
+            <input
+              name="username"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder="请输入账号"
+              disabled={pending}
+              required
+            />
+          </label>
+          <label>
+            密码
+            <input
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              placeholder="请输入密码"
+              disabled={pending}
+              required
+            />
+          </label>
+          {error && <p className="error" role="alert">{error}</p>}
+          <button className="primary" type="submit" disabled={pending}>
+            {pending ? "正在登录…" : "登录"}
+          </button>
+        </form>
+        <p className="login-foot">司机提交与查询 · 财务审核与付款</p>
+      </div>
     </section>
   );
 }

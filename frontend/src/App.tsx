@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { describeError, loadViewer, logout, onSessionExpired, type Viewer } from "./api.ts";
+import { DriverHome } from "./DriverHome.tsx";
+import { FinanceWorkbench } from "./FinanceWorkbench.tsx";
 import { LocalLogin } from "./LocalLogin.tsx";
-import { RecognitionCheck } from "./RecognitionCheck.tsx";
 
 export function App() {
   const [viewer, setViewer] = useState<Viewer | null | undefined>();
@@ -47,10 +48,21 @@ export function App() {
     <>
       <header className="app-header">
         <div className="shell header-content">
-          <h1>本地应用</h1>
+          <div className="brand">
+            <span className="brand-mark" aria-hidden="true">报</span>
+            <div className="brand-text">
+              <h1>{viewer ? (viewer.role === "admin" ? "财务审核工作台" : "司机报销") : "司机垫付费用报销"}</h1>
+              <span>DRIVER EXPENSE · 垫付费用报销系统</span>
+            </div>
+          </div>
           {viewer && (
             <div className="account">
-              {viewer.displayName && <span>{viewer.displayName}</span>}
+              {viewer.displayName && (
+                <span className="account-chip">
+                  <i className="account-dot" aria-hidden="true" />
+                  {viewer.displayName}（{viewer.role === "admin" ? "财务" : "司机"}）
+                </span>
+              )}
               <button type="button" disabled={signingOut} onClick={signOut}>
                 {signingOut ? "正在退出…" : "退出登录"}
               </button>
@@ -95,7 +107,7 @@ export function App() {
           : (
             <>
               {error && <p className="error" role="alert">{error}</p>}
-              <RecognitionCheck />
+              {viewer.role === "admin" ? <FinanceWorkbench /> : <DriverHome viewer={viewer} />}
             </>
           )}
       </main>
