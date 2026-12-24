@@ -1,0 +1,277 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1392" viewBox="0 0 2000 1392" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">
+<defs>
+<marker id="arrow-main" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker>
+<marker id="arrow-data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+<marker id="arrow-reject" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker>
+<marker id="arrow-ext" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker>
+<marker id="arrow-query" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c6bd4"/></marker>
+</defs>
+<rect x="0" y="0" width="2000" height="1392" fill="#ffffff"/>
+<text x="176" y="38" font-size="22" font-weight="700" fill="#12333b">司机垫付费用报销 · 泳道图（角色 × 系统 × 仓库落点）</text>
+<text x="176" y="62" font-size="13" fill="#5b6b72">泳道为行、流程阶段为列；圆圈数字为主流程顺序；虚线为数据读写、查询、外部调用与驳回分支。</text>
+<text x="326" y="86" font-size="14" font-weight="700" fill="#33474f" text-anchor="middle">登录与录入</text>
+<line x1="176" y1="96" x2="176" y2="1300" stroke="#c9d4d8" stroke-dasharray="3 5"/>
+<text x="626" y="86" font-size="14" font-weight="700" fill="#33474f" text-anchor="middle">识别与核对</text>
+<line x1="476" y1="96" x2="476" y2="1300" stroke="#c9d4d8" stroke-dasharray="3 5"/>
+<text x="926" y="86" font-size="14" font-weight="700" fill="#33474f" text-anchor="middle">校验与提交</text>
+<line x1="776" y1="96" x2="776" y2="1300" stroke="#c9d4d8" stroke-dasharray="3 5"/>
+<text x="1226" y="86" font-size="14" font-weight="700" fill="#33474f" text-anchor="middle">审核</text>
+<line x1="1076" y1="96" x2="1076" y2="1300" stroke="#c9d4d8" stroke-dasharray="3 5"/>
+<text x="1526" y="86" font-size="14" font-weight="700" fill="#33474f" text-anchor="middle">付款</text>
+<line x1="1376" y1="96" x2="1376" y2="1300" stroke="#c9d4d8" stroke-dasharray="3 5"/>
+<text x="1826" y="86" font-size="14" font-weight="700" fill="#33474f" text-anchor="middle">通知与查询</text>
+<line x1="1676" y1="96" x2="1676" y2="1300" stroke="#c9d4d8" stroke-dasharray="3 5"/>
+<line x1="1976" y1="96" x2="1976" y2="1300" stroke="#c9d4d8" stroke-dasharray="3 5"/>
+<rect x="0" y="100" width="2000" height="200" fill="#fdf0f5"/>
+<line x1="0" y1="100" x2="2000" y2="100" stroke="#b9c6cb"/>
+<rect x="8" y="110" width="156" height="180" rx="10" fill="#ffffff" stroke="#b9c6cb"/>
+<text x="90" y="187" font-size="15" font-weight="700" fill="#28414a" text-anchor="middle">司机</text>
+<text x="90" y="209" font-size="11.5" font-weight="400" fill="#28414a" text-anchor="middle">手机端</text>
+<rect x="0" y="300" width="2000" height="200" fill="#eef7f4"/>
+<line x1="0" y1="300" x2="2000" y2="300" stroke="#b9c6cb"/>
+<rect x="8" y="310" width="156" height="180" rx="10" fill="#ffffff" stroke="#b9c6cb"/>
+<text x="90" y="376" font-size="15" font-weight="700" fill="#28414a" text-anchor="middle">前端</text>
+<text x="90" y="398" font-size="11.5" font-weight="400" fill="#28414a" text-anchor="middle">React</text>
+<text x="90" y="420" font-size="11.5" font-weight="400" fill="#28414a" text-anchor="middle">frontend/src</text>
+<rect x="0" y="500" width="2000" height="200" fill="#f6f1e8"/>
+<line x1="0" y1="500" x2="2000" y2="500" stroke="#b9c6cb"/>
+<rect x="8" y="510" width="156" height="180" rx="10" fill="#ffffff" stroke="#b9c6cb"/>
+<text x="90" y="576" font-size="15" font-weight="700" fill="#28414a" text-anchor="middle">服务端</text>
+<text x="90" y="598" font-size="11.5" font-weight="400" fill="#28414a" text-anchor="middle">Deno API</text>
+<text x="90" y="620" font-size="11.5" font-weight="400" fill="#28414a" text-anchor="middle">local/ + backend/</text>
+<rect x="0" y="700" width="2000" height="200" fill="#eef3fa"/>
+<line x1="0" y1="700" x2="2000" y2="700" stroke="#b9c6cb"/>
+<rect x="8" y="710" width="156" height="180" rx="10" fill="#ffffff" stroke="#b9c6cb"/>
+<text x="90" y="776" font-size="15" font-weight="700" fill="#28414a" text-anchor="middle">数据</text>
+<text x="90" y="798" font-size="11.5" font-weight="400" fill="#28414a" text-anchor="middle">PostgreSQL</text>
+<text x="90" y="820" font-size="11.5" font-weight="400" fill="#28414a" text-anchor="middle">local/migrations</text>
+<rect x="0" y="900" width="2000" height="200" fill="#f3effa"/>
+<line x1="0" y1="900" x2="2000" y2="900" stroke="#b9c6cb"/>
+<rect x="8" y="910" width="156" height="180" rx="10" fill="#ffffff" stroke="#b9c6cb"/>
+<text x="90" y="987" font-size="15" font-weight="700" fill="#28414a" text-anchor="middle">财务</text>
+<text x="90" y="1009" font-size="11.5" font-weight="400" fill="#28414a" text-anchor="middle">电脑端</text>
+<rect x="0" y="1100" width="2000" height="200" fill="#eef8ee"/>
+<line x1="0" y1="1100" x2="2000" y2="1100" stroke="#b9c6cb"/>
+<rect x="8" y="1110" width="156" height="180" rx="10" fill="#ffffff" stroke="#b9c6cb"/>
+<text x="90" y="1206" font-size="15" font-weight="700" fill="#28414a" text-anchor="middle">线下与外部服务</text>
+<line x1="0" y1="1300" x2="2000" y2="1300" stroke="#b9c6cb"/>
+<path d="M326.0,228.0 L326.0,362.5" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-main)"/>
+<path d="M326.0,437.5 L326.0,572.0" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-main)"/>
+<path d="M326.0,628.0 L326.0,772.0" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-data)"/>
+<path d="M451.0,400.0 L464.0,400.0 L464.0,600.0 L501.0,600.0" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-main)"/>
+<text x="470" y="440" font-size="12" fill="#0f766e" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">识别调用</text>
+<path d="M626.0,562.5 L626.0,428.0" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-main)"/>
+<text x="634" y="440" font-size="12" fill="#0f766e" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">识别结果回填</text>
+<path d="M626.0,637.5 L626.0,1162.5" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 4" marker-end="url(#arrow-ext)"/>
+<path d="M626.0,372.0 L626.0,237.5" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-main)"/>
+<path d="M751.0,200.0 L801.0,200.0" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-main)"/>
+<path d="M926.0,228.0 L926.0,372.0" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-main)"/>
+<path d="M926.0,428.0 L926.0,518.0" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-main)"/>
+<path d="M926.0,593.0 L926.0,727.5" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-data)"/>
+<path d="M1051.0,555.5 L1064.0,555.5 L1064.0,400.0 L1101.0,400.0" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-main)"/>
+<text x="1058" y="460" font-size="12" fill="#0f766e" text-anchor="end" stroke="#ffffff" stroke-width="4" paint-order="stroke">状态 = 待审核</text>
+<path d="M1226.0,428.0 L1226.0,692.0 L1082.0,692.0 L1082.0,930.0 L1101.0,930.0" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-main)"/>
+<path d="M1226.0,958.0 L1226.0,972.0" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-main)"/>
+<path d="M1351.0,1000.0 L1364.0,1000.0 L1364.0,800.0 L1351.0,600.0" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-main)"/>
+<path d="M1226.0,637.5 L1226.0,772.0" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-data)"/>
+<path d="M1226.0,637.5 L1226.0,878.0 L1690.0,878.0 L1690.0,707.0 L1701.0,635.0" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-main)"/>
+<text x="1450" y="872" font-size="12" fill="#0f766e" text-anchor="middle" stroke="#ffffff" stroke-width="4" paint-order="stroke">审核通知</text>
+<path d="M1826.0,663.0 L1826.0,772.0" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-data)"/>
+<path d="M1951.0,635.0 L1976.0,635.0 L1976.0,1200.0 L1951.0,1200.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 4" marker-end="url(#arrow-ext)"/>
+<path d="M1951.0,1200.0 L1964.0,1200.0 L1964.0,200.0 L1951.0,200.0" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-main)"/>
+<text x="1956" y="800" font-size="12" fill="#0f766e" text-anchor="end" stroke="#ffffff" stroke-width="4" paint-order="stroke">通过 / 未通过+原因 / 已付款</text>
+<path d="M1226.0,1028.0 L1226.0,1042.0" fill="none" stroke="#b91c1c" stroke-width="1.8" stroke-dasharray="7 4" marker-end="url(#arrow-reject)"/>
+<path d="M1101.0,1070.0 L1094.0,1070.0 L1094.0,200.0 L1101.0,200.0" fill="none" stroke="#b91c1c" stroke-width="1.8" stroke-dasharray="7 4" marker-end="url(#arrow-reject)"/>
+<text x="1100" y="660" font-size="12" fill="#b91c1c" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">驳回原因通知</text>
+<path d="M1351.0,200.0 L1360.0,200.0 L1360.0,906.0 L926.0,906.0 L926.0,682.0" fill="none" stroke="#b91c1c" stroke-width="1.8" stroke-dasharray="7 4" marker-end="url(#arrow-reject)"/>
+<path d="M926.0,682.0 L926.0,906.0 L788.0,906.0 L788.0,844.5 L801.0,844.5" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-data)"/>
+<path d="M1526.0,1028.0 L1526.0,1172.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 4" marker-end="url(#arrow-ext)"/>
+<text x="1534" y="1092" font-size="12" fill="#6b7280" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">线下打款 9.3</text>
+<path d="M1651.0,1000.0 L1664.0,1000.0 L1664.0,800.0 L1651.0,600.0" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-main)"/>
+<text x="1670" y="970" font-size="12" fill="#0f766e" text-anchor="start" stroke="#ffffff" stroke-width="4" paint-order="stroke">标记已付款</text>
+<path d="M1526.0,637.5 L1526.0,772.0" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-data)"/>
+<path d="M1651.0,600.0 L1670.0,800.0 L1670.0,735.0 L1701.0,635.0" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-main)"/>
+<text x="1662" y="745" font-size="12" fill="#0f766e" text-anchor="end" stroke="#ffffff" stroke-width="4" paint-order="stroke">付款通知</text>
+<path d="M1826.0,228.0 L1826.0,372.0" fill="none" stroke="#7c6bd4" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-query)"/>
+<path d="M1826.0,428.0 L1826.0,537.0" fill="none" stroke="#7c6bd4" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-query)"/>
+<path d="M1826.0,593.0 L1826.0,892.0 L788.0,892.0 L788.0,765.0 L801.0,765.0" fill="none" stroke="#7c6bd4" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-query)"/>
+<path d="M1351.0,930.0 L1656.0,930.0 L1656.0,565.0 L1701.0,565.0" fill="none" stroke="#7c6bd4" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-query)"/>
+<text x="1650" y="940" font-size="12" fill="#7c6bd4" text-anchor="end" stroke="#ffffff" stroke-width="4" paint-order="stroke">分类查询</text>
+<rect x="201" y="172" width="250" height="56" rx="10" fill="#ffffff" stroke="#8d5a74" stroke-width="1.6"/>
+<text x="326" y="196" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">垫付费用后打开聊天</text>
+<text x="326" y="215" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">发送费用信息与票据照片</text>
+<circle cx="199" cy="170" r="11" fill="#0f766e"/>
+<text x="199" y="174" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<rect x="501" y="162.5" width="250" height="75" rx="10" fill="#ffffff" stroke="#8d5a74" stroke-width="1.6"/>
+<text x="626" y="186.5" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">核对识别结果</text>
+<text x="626" y="205.5" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">修改或手工填写</text>
+<text x="626" y="224.5" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">补齐必填项</text>
+<circle cx="499" cy="160.5" r="11" fill="#0f766e"/>
+<text x="499" y="164.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+<rect x="801" y="172" width="250" height="56" rx="10" fill="#ffffff" stroke="#8d5a74" stroke-width="1.6"/>
+<text x="926" y="196" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">确认提交</text>
+<text x="926" y="215" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">（审核前仍可修改）</text>
+<circle cx="799" cy="170" r="11" fill="#0f766e"/>
+<text x="799" y="174" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">7</text>
+<rect x="1101" y="172" width="250" height="56" rx="10" fill="#ffffff" stroke="#8d5a74" stroke-width="1.6"/>
+<text x="1226" y="196" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">收到拒绝原因后</text>
+<text x="1226" y="215" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">修改原单重新提交</text>
+<rect x="1701" y="172" width="250" height="56" rx="10" fill="#ffffff" stroke="#8d5a74" stroke-width="1.6"/>
+<text x="1826" y="196" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">接收三类通知</text>
+<text x="1826" y="215" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">查看本人记录与状态</text>
+<circle cx="1699" cy="170" r="11" fill="#0f766e"/>
+<text x="1699" y="174" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">18</text>
+<rect x="201" y="362.5" width="250" height="75" rx="10" fill="#f4faf8" stroke="#3f7d6d" stroke-width="1.6"/>
+<text x="326" y="386.5" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">聊天式录入页</text>
+<text x="326" y="405.5" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">上传附件 + 调识别</text>
+<text x="326" y="424.5" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">（复用登录与会话）</text>
+<text x="443" y="376.5" font-size="10" fill="#3f7d6d" text-anchor="end">现有</text>
+<circle cx="199" cy="360.5" r="11" fill="#0f766e"/>
+<text x="199" y="364.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<rect x="501" y="372" width="250" height="56" rx="10" fill="#f4faf8" stroke="#3f7d6d" stroke-width="1.6"/>
+<text x="626" y="396" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">可编辑识别结果表单</text>
+<text x="626" y="415" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">前端必填与格式校验</text>
+<text x="743" y="386" font-size="10" fill="#3f7d6d" text-anchor="end">现有</text>
+<circle cx="499" cy="370" r="11" fill="#0f766e"/>
+<text x="499" y="374" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<rect x="801" y="372" width="250" height="56" rx="10" fill="#f2f8fb" stroke="#1f6f8b" stroke-width="1.6"/>
+<text x="926" y="396" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">重复提示确认弹窗</text>
+<text x="926" y="415" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">缺失项提示</text>
+<text x="1043" y="386" font-size="10" fill="#1f6f8b" text-anchor="end">新增</text>
+<circle cx="799" cy="370" r="11" fill="#0f766e"/>
+<text x="799" y="374" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">8</text>
+<rect x="1101" y="372" width="250" height="56" rx="10" fill="#f2f8fb" stroke="#1f6f8b" stroke-width="1.6"/>
+<text x="1226" y="396" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">财务工作台页面</text>
+<text x="1226" y="415" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">四个分类列表 + 筛选</text>
+<text x="1343" y="386" font-size="10" fill="#1f6f8b" text-anchor="end">新增</text>
+<circle cx="1099" cy="370" r="11" fill="#0f766e"/>
+<text x="1099" y="374" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">11</text>
+<rect x="1701" y="372" width="250" height="56" rx="10" fill="#f2f8fb" stroke="#1f6f8b" stroke-width="1.6"/>
+<text x="1826" y="396" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">我的报销页面</text>
+<text x="1826" y="415" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">列表与单据详情</text>
+<text x="1943" y="386" font-size="10" fill="#1f6f8b" text-anchor="end">新增</text>
+<rect x="201" y="572" width="250" height="56" rx="10" fill="#f4faf8" stroke="#3f7d6d" stroke-width="1.6"/>
+<text x="326" y="596" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">POST /api/attachments</text>
+<text x="326" y="615" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">票据上传与校验</text>
+<text x="443" y="586" font-size="10" fill="#3f7d6d" text-anchor="end">现有</text>
+<circle cx="199" cy="570" r="11" fill="#0f766e"/>
+<text x="199" y="574" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<rect x="501" y="562.5" width="250" height="75" rx="10" fill="#f4faf8" stroke="#3f7d6d" stroke-width="1.6"/>
+<text x="626" y="586.5" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">POST /api/recognition</text>
+<text x="626" y="605.5" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">/image 或 /text</text>
+<text x="626" y="624.5" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">失败返回 null</text>
+<text x="743" y="576.5" font-size="10" fill="#3f7d6d" text-anchor="end">现有</text>
+<circle cx="499" cy="560.5" r="11" fill="#0f766e"/>
+<text x="499" y="564.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<rect x="801" y="518" width="250" height="75" rx="10" fill="#f2f8fb" stroke="#1f6f8b" stroke-width="1.6"/>
+<text x="926" y="542" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">POST /api/reimbursements</text>
+<text x="926" y="561" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">必填校验 + 重复检查</text>
+<text x="926" y="580" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">（排除本单自身）</text>
+<text x="1043" y="532" font-size="10" fill="#1f6f8b" text-anchor="end">新增</text>
+<circle cx="799" cy="516" r="11" fill="#0f766e"/>
+<text x="799" y="520" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">9</text>
+<rect x="801" y="607" width="250" height="75" rx="10" fill="#f2f8fb" stroke="#1f6f8b" stroke-width="1.6"/>
+<text x="926" y="631" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">PATCH /api/reimbursements</text>
+<text x="926" y="650" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">/{id} 审核前修改</text>
+<text x="926" y="669" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">version 乐观锁</text>
+<text x="1043" y="621" font-size="10" fill="#1f6f8b" text-anchor="end">新增</text>
+<rect x="1101" y="562.5" width="250" height="75" rx="10" fill="#f2f8fb" stroke="#1f6f8b" stroke-width="1.6"/>
+<text x="1226" y="586.5" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">POST .../review</text>
+<text x="1226" y="605.5" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">通过 或 驳回+原因</text>
+<text x="1226" y="624.5" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">requireAdmin</text>
+<text x="1343" y="576.5" font-size="10" fill="#1f6f8b" text-anchor="end">新增</text>
+<circle cx="1099" cy="560.5" r="11" fill="#0f766e"/>
+<text x="1099" y="564.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">14</text>
+<rect x="1401" y="562.5" width="250" height="75" rx="10" fill="#f2f8fb" stroke="#1f6f8b" stroke-width="1.6"/>
+<text x="1526" y="586.5" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">POST .../payment</text>
+<text x="1526" y="605.5" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">标记已付款</text>
+<text x="1526" y="624.5" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">记录操作人与时间</text>
+<text x="1643" y="576.5" font-size="10" fill="#1f6f8b" text-anchor="end">新增</text>
+<circle cx="1399" cy="560.5" r="11" fill="#0f766e"/>
+<text x="1399" y="564.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">20</text>
+<rect x="1701" y="537" width="250" height="56" rx="10" fill="#f2f8fb" stroke="#1f6f8b" stroke-width="1.6"/>
+<text x="1826" y="561" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">GET 列表查询</text>
+<text x="1826" y="580" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">财务分类 / 司机我的</text>
+<text x="1943" y="551" font-size="10" fill="#1f6f8b" text-anchor="end">新增</text>
+<rect x="1701" y="607" width="250" height="56" rx="10" fill="#f2f8fb" stroke="#1f6f8b" stroke-width="1.6"/>
+<text x="1826" y="631" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">通知发送与重试</text>
+<text x="1826" y="650" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">记录发送状态</text>
+<text x="1943" y="621" font-size="10" fill="#1f6f8b" text-anchor="end">新增</text>
+<circle cx="1699" cy="605" r="11" fill="#0f766e"/>
+<text x="1699" y="609" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">16</text>
+<rect x="201" y="772" width="250" height="56" rx="10" fill="#f4faf8" stroke="#3f7d6d" stroke-width="1.6"/>
+<text x="326" y="796" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">local_attachments</text>
+<text x="326" y="815" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">票据附件记录</text>
+<text x="443" y="786" font-size="10" fill="#3f7d6d" text-anchor="end">现有</text>
+<rect x="801" y="727.5" width="250" height="75" rx="10" fill="#f2f8fb" stroke="#1f6f8b" stroke-width="1.6"/>
+<text x="926" y="751.5" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">0004 报销单主表</text>
+<text x="926" y="770.5" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">0005 单据-票据关联</text>
+<text x="926" y="789.5" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">状态 + version</text>
+<text x="1043" y="741.5" font-size="10" fill="#1f6f8b" text-anchor="end">新增</text>
+<circle cx="799" cy="725.5" r="11" fill="#0f766e"/>
+<text x="799" y="729.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">10</text>
+<rect x="801" y="816.5" width="250" height="56" rx="10" fill="#f2f8fb" stroke="#1f6f8b" stroke-width="1.6"/>
+<text x="926" y="840.5" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">重复键索引：报销人</text>
+<text x="926" y="859.5" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">+类型+日期+运单号+金额</text>
+<text x="1043" y="830.5" font-size="10" fill="#1f6f8b" text-anchor="end">新增</text>
+<rect x="1101" y="772" width="250" height="56" rx="10" fill="#f2f8fb" stroke="#1f6f8b" stroke-width="1.6"/>
+<text x="1226" y="796" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">0006 审核记录</text>
+<text x="1226" y="815" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">结论 / 拒绝原因 / 操作人</text>
+<text x="1343" y="786" font-size="10" fill="#1f6f8b" text-anchor="end">新增</text>
+<circle cx="1099" cy="770" r="11" fill="#0f766e"/>
+<text x="1099" y="774" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">15</text>
+<rect x="1401" y="772" width="250" height="56" rx="10" fill="#f2f8fb" stroke="#1f6f8b" stroke-width="1.6"/>
+<text x="1526" y="796" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">0006 付款标记</text>
+<text x="1526" y="815" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">操作人 / 时间</text>
+<text x="1643" y="786" font-size="10" fill="#1f6f8b" text-anchor="end">新增</text>
+<circle cx="1399" cy="770" r="11" fill="#0f766e"/>
+<text x="1399" y="774" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">21</text>
+<rect x="1701" y="772" width="250" height="56" rx="10" fill="#f2f8fb" stroke="#1f6f8b" stroke-width="1.6"/>
+<text x="1826" y="796" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">0007 通知记录</text>
+<text x="1826" y="815" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">渠道 / 发送状态</text>
+<text x="1943" y="786" font-size="10" fill="#1f6f8b" text-anchor="end">新增</text>
+<rect x="1101" y="902" width="250" height="56" rx="10" fill="#ffffff" stroke="#8d5a74" stroke-width="1.6"/>
+<text x="1226" y="926" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">待审核列表打开单据</text>
+<text x="1226" y="945" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">核对票据合规性</text>
+<circle cx="1099" cy="900" r="11" fill="#0f766e"/>
+<text x="1099" y="904" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">12</text>
+<rect x="1101" y="972" width="250" height="56" rx="10" fill="#ffffff" stroke="#8d5a74" stroke-width="1.6"/>
+<text x="1226" y="996" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">审核通过</text>
+<text x="1226" y="1015" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">或填写拒绝原因驳回</text>
+<circle cx="1099" cy="970" r="11" fill="#0f766e"/>
+<text x="1099" y="974" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">13</text>
+<rect x="1101" y="1042" width="250" height="56" rx="10" fill="#ffffff" stroke="#8d5a74" stroke-width="1.6"/>
+<text x="1226" y="1066" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">审核未通过列表</text>
+<text x="1226" y="1085" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">跟踪司机重提</text>
+<rect x="1401" y="972" width="250" height="56" rx="10" fill="#ffffff" stroke="#8d5a74" stroke-width="1.6"/>
+<text x="1526" y="996" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">待付款列表</text>
+<text x="1526" y="1015" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">线下打款后标记已付款</text>
+<circle cx="1399" cy="970" r="11" fill="#0f766e"/>
+<text x="1399" y="974" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">19</text>
+<rect x="501" y="1162.5" width="250" height="75" rx="10" fill="#f6f7f8" stroke="#6b7280" stroke-width="1.6"/>
+<text x="626" y="1186.5" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">识别模型服务</text>
+<text x="626" y="1205.5" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">LLM_BASE_URL</text>
+<text x="626" y="1224.5" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">LLM_VISION_MODEL</text>
+<text x="743" y="1176.5" font-size="10" fill="#6b7280" text-anchor="end">外部</text>
+<rect x="1401" y="1172" width="250" height="56" rx="10" fill="#f6f7f8" stroke="#6b7280" stroke-width="1.6"/>
+<text x="1526" y="1196" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">银行或支付渠道</text>
+<text x="1526" y="1215" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">收款核对见 9.3</text>
+<text x="1643" y="1186" font-size="10" fill="#6b7280" text-anchor="end">外部</text>
+<rect x="1701" y="1172" width="250" height="56" rx="10" fill="#fdf6ec" stroke="#b45309" stroke-width="1.6"/>
+<text x="1826" y="1196" font-size="12.5" font-weight="700" fill="#1f3239" text-anchor="middle">通知渠道</text>
+<text x="1826" y="1215" font-size="12.5" font-weight="400" fill="#1f3239" text-anchor="middle">待确认 9.4</text>
+<text x="1943" y="1186" font-size="10" fill="#b45309" text-anchor="end">待确认</text>
+<circle cx="1699" cy="1170" r="11" fill="#0f766e"/>
+<text x="1699" y="1174" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">17</text>
+<line x1="176" y1="1334" x2="218" y2="1334" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-main)"/>
+<text x="228" y="1338" font-size="12.5" fill="#33474f">主流程（实线）</text>
+<line x1="365" y1="1334" x2="407" y2="1334" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-data)"/>
+<text x="417" y="1338" font-size="12.5" fill="#33474f">数据读写（灰虚线）</text>
+<line x1="580" y1="1334" x2="622" y2="1334" stroke="#7c6bd4" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-query)"/>
+<text x="632" y="1338" font-size="12.5" fill="#33474f">列表查询（紫虚线）</text>
+<line x1="795" y1="1334" x2="837" y2="1334" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 4" marker-end="url(#arrow-ext)"/>
+<text x="847" y="1338" font-size="12.5" fill="#33474f">外部服务调用（点线）</text>
+<line x1="1023" y1="1334" x2="1065" y2="1334" stroke="#b91c1c" stroke-width="1.8" stroke-dasharray="7 4" marker-end="url(#arrow-reject)"/>
+<text x="1075" y="1338" font-size="12.5" fill="#33474f">驳回与重提（红虚线）</text>
+<text x="176" y="1364" font-size="12" fill="#5b6b72">节点角标：现有 = 仓库已有能力；新增 = 本次需求要开发；外部 / 待确认 = 依赖外部或待业务确认（9.3、9.4）。</text>
+</svg>

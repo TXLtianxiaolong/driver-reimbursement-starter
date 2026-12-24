@@ -1,0 +1,39 @@
+%% 图 1 业务流程图：司机垫付费用报销（依据需求文档第 2、4、5、6、7 节）
+flowchart TD
+  Start(["司机垫付费用<br/>高速费 / 停车费 / 油费 / 电费"]) --> Scope{"属于首版支持的费用类型？"}
+  Scope -->|"否"| Unsupported["暂不支持<br/>按公司既有方式处理"]
+  Scope -->|"是"| Login["手机端使用公司已有账号登录"]
+  Login --> Chat["在聊天中发送费用信息与票据照片<br/>一笔费用一张报销单"]
+  Chat --> Recognize{"系统识别票据与文字信息"}
+  Recognize -->|"识别成功"| Review["展示识别结果<br/>司机逐项核对并修改"]
+  Recognize -->|"识别失败 / 超时"| Manual["提示识别失败<br/>司机手工填写字段"]
+  Manual --> Required
+  Review --> Required{"必填项是否齐全？<br/>费用类型 · 金额 · 费用日期<br/>报销人 · 车牌号 · 运单号 · 票据照片"}
+  Required -->|"缺失"| MissingTip["提示缺少的内容<br/>补齐前不能提交"]
+  MissingTip --> Review
+  Required -->|"齐全"| Duplicate{"重复检查<br/>费用类型 + 费用日期 + 运单号 + 金额 相同<br/>排除本单自身，范围见 9.2"}
+  Duplicate -->|"未命中"| Submit
+  Duplicate -->|"命中"| DuplicateTip["提示可能重复<br/>展示相似的已有单据"]
+  DuplicateTip --> DuplicateChoice{"司机确认是两笔不同费用？"}
+  DuplicateChoice -->|"否"| Review
+  DuplicateChoice -->|"是，继续提交"| Submit["提交报销单<br/>状态 = 待审核"]
+  Submit --> Cut{"财务是否已提交审核结果？"}
+  Cut -->|"否，仍可修改"| DriverEdit["司机修改已提交的信息与票据"]
+  DriverEdit --> Required
+  Cut -->|"是，修改截止，见 9.1"| Finance["财务在电脑端「待审核」列表打开单据"]
+  Finance --> Verify["核对票据是否符合报销要求<br/>核对报销人 · 车牌号 · 运单号 · 金额"]
+  Verify --> Decision{"审核结论"}
+  Decision -->|"通过"| Approved["状态 = 待付款"]
+  Approved --> NotifyApprove["通知司机：审核通过"]
+  Decision -->|"不通过"| RejectReason["必须填写拒绝原因"]
+  RejectReason --> Rejected["状态 = 审核未通过"]
+  Rejected --> NotifyReject["通知司机：审核未通过 + 拒绝原因"]
+  NotifyReject --> Fix["司机在原单上修改并重新提交"]
+  Fix --> Required
+  NotifyApprove --> Offline["财务线下打款"]
+  Offline --> MarkPaid["回系统手动标记「已付款」"]
+  MarkPaid --> Paid["状态 = 已付款"]
+  Paid --> NotifyPaid["通知司机：已付款"]
+  NotifyPaid --> Done(["流程结束"])
+  Submit -.->|"任意时点"| Query["司机手机端查看本人报销记录与状态<br/>仅可见本人数据"]
+  Paid -.-> Query

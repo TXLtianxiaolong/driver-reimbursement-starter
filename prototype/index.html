@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>司机垫付费用报销 · 前端原型</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-in">
+        <div class="brand">
+          <span class="brand-logo">¥</span>
+          <div>
+            <strong>司机垫付费用报销</strong>
+            <small>前端原型 · 与需求文档流程图/泳道图对应</small>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="proto-pill">示例数据 · 未接后端</span>
+          <div class="seg" id="role-seg">
+            <button class="seg-btn active" data-role="d1">司机端 · 王师傅</button>
+            <button class="seg-btn" data-role="d2">司机端 · 李师傅</button>
+            <button class="seg-btn" data-role="fin">财务端</button>
+          </div>
+          <button class="btn ghost sm" id="reset-db" title="清空本地示例数据并恢复种子">重置数据</button>
+        </div>
+      </div>
+    </header>
+    <main id="view"></main>
+    <div id="toasts"></div>
+    <script src="data.js"></script>
+    <script src="recognize.js"></script>
+    <script src="ui.js"></script>
+    <script src="driver.js"></script>
+    <script src="finance.js"></script>
+    <script src="main.js"></script>
+  </body>
+</html>
