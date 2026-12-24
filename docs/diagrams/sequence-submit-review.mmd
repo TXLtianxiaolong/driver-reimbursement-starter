@@ -1,0 +1,53 @@
+%% 图 4 接口级时序（泳道视角）：提交 → 审核 → 付款，含并发修改处理
+sequenceDiagram
+  autonumber
+  actor Driver as 司机 · 手机端
+  participant FE as 前端 React<br/>frontend/src
+  participant API as 服务端 API<br/>local/server.ts + backend
+  participant LLM as 识别模型<br/>OpenAI 兼容接口
+  participant DB as PostgreSQL<br/>local/migrations
+  actor Fin as 财务 · 电脑端
+
+  Driver->>FE: 用公司已有账号登录
+  FE->>API: POST /api/session/login（现有能力）
+  API-->>FE: 会话 Cookie + 角色
+
+  Driver->>FE: 发送费用信息与票据照片
+  FE->>API: POST /api/attachments（现有能力，sharp 校验图片）
+  API->>DB: 写入附件记录，归属提交人
+  API-->>FE: 附件 id
+
+  FE->>API: POST /api/recognition/image（现有能力）
+  API->>LLM: chat/completions（vision，带字段提取要求）
+  LLM-->>API: 结构化字段，或超时/失败返回 null
+  API-->>FE: 识别结果
+  FE-->>Driver: 回填可编辑表单；识别失败时提示手工填写
+
+  Driver->>FE: 核对、修改、补齐必填项
+  FE->>API: POST /api/reimbursements（新增）
+  API->>DB: 必填校验 + 重复检查（排除本单自身）
+  API-->>FE: 201 单据：状态=待审核，version=1
+  FE-->>Driver: 提交成功，展示状态
+
+  Note over Driver,DB: 财务审核前，司机可修改已提交的信息与票据（PATCH + version 乐观锁）
+
+  Fin->>API: GET /api/admin/reimbursements?status=pending_review（新增，requireAdmin）
+  API->>DB: 按状态/司机/费用类型/日期筛选
+  DB-->>API: 单据列表
+  Fin->>API: POST /api/admin/reimbursements/{id}/review（新增）
+  API->>DB: 事务：校验 version → 写审核结果 + 拒绝原因
+  alt 审核通过
+    API-->>Fin: 状态=待付款
+    API-->>Driver: 通知：审核通过
+  else 审核不通过
+    API-->>Fin: 状态=审核未通过
+    API-->>Driver: 通知：审核未通过 + 拒绝原因
+    Driver->>FE: 修改原单并重新提交
+    FE->>API: PATCH /api/reimbursements/{id} → 状态回到待审核
+  end
+
+  Fin->>Fin: 线下打款（渠道与收款信息核对见 9.3）
+  Fin->>API: POST /api/admin/reimbursements/{id}/payment（新增）
+  API->>DB: 状态=已付款，记录操作人与时间
+  API-->>Driver: 通知：已付款
+  Driver->>API: GET /api/reimbursements?view=mine（新增，仅本人数据）
