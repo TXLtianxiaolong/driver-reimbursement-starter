@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>通知 - 司机垫付费用报销</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/driver/style.css">
+</head>
+<body class="driver-theme">
+<div class="topbar">
+  <a class="back-link" href="/driver/">‹ 返回报销</a>
+  <h1>通知</h1>
+  <span class="who"><span id="who"></span> <a href="#" id="logoutLink">退出</a></span>
+</div>
+<div class="container notif-container">
+  <p class="error-text" id="err"></p>
+  <div id="list"></div>
+</div>
+
+<nav class="tabbar">
+  <a href="/driver/" class="tab"><span class="tab-ico">💬</span>聊天提交</a>
+  <a href="/driver/#list" class="tab"><span class="tab-ico">📋</span>我的报销</a>
+  <a href="/driver/notifications.html" class="tab active"><span class="tab-ico">🔔</span>通知</a>
+  <a href="#" id="tab-logout" class="tab"><span class="tab-ico">🚪</span>退出</a>
+</nav>
+
+<script src="/common.js"></script>
+<script src="/driver/notifications.js"></script>
+</body>
+</html>

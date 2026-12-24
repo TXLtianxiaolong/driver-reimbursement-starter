@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI 风格预览 · 司机垫付费用报销</title>
+<style>
+/* ========== 主题变量 ========== */
+:root, [data-theme="a"] {
+  --bg:#eef2f7; --card:#ffffff; --text:#1c2430; --muted:#6b7686; --border:#e2e8f0;
+  --primary:#2563eb; --primary-soft:#e8effd; --primary-text:#ffffff; --danger:#dc2626; --ok:#16a34a;
+  --radius:12px; --btn-radius:10px; --shadow:0 1px 3px rgba(16,24,40,.08),0 4px 16px rgba(16,24,40,.06);
+  --bubble-bot:#ffffff; --bubble-me:#2563eb; --bubble-me-text:#fff; --chip:#eef2f7;
+  --font:"Segoe UI","Microsoft YaHei",sans-serif; --head-weight:600; --density:14px;
+}
+[data-theme="b"] {
+  --bg:#ededed; --card:#ffffff; --text:#191919; --muted:#8a8a8a; --border:#e0e0e0;
+  --primary:#07c160; --primary-soft:#e6f9ee; --primary-text:#ffffff; --danger:#fa5151; --ok:#07c160;
+  --radius:8px; --btn-radius:8px; --shadow:0 1px 2px rgba(0,0,0,.06);
+  --bubble-bot:#ffffff; --bubble-me:#95ec69; --bubble-me-text:#191919; --chip:#f7f7f7;
+  --font:"PingFang SC","Microsoft YaHei",sans-serif; --head-weight:500; --density:15px;
+}
+[data-theme="c"] {
+  --bg:#0d1117; --card:#161d27; --text:#f2f6fc; --muted:#9aa7b8; --border:#2a3644;
+  --primary:#ffb224; --primary-soft:#2b2410; --primary-text:#1a1400; --danger:#ff6b5e; --ok:#3fd68f;
+  --radius:14px; --btn-radius:12px; --shadow:0 2px 12px rgba(0,0,0,.5);
+  --bubble-bot:#1f2937; --bubble-me:#ffb224; --bubble-me-text:#1a1400; --chip:#212b38;
+  --font:"Segoe UI","Microsoft YaHei",sans-serif; --head-weight:700; --density:15px;
+}
+[data-theme="d"] {
+  --bg:#fff6ef; --card:#ffffff; --text:#33241c; --muted:#9c8577; --border:#f3e2d3;
+  --primary:#f4732a; --primary-soft:#ffede0; --primary-text:#ffffff; --danger:#e5484d; --ok:#2f9e63;
+  --radius:22px; --btn-radius:999px; --shadow:0 6px 24px rgba(244,115,42,.12);
+  --bubble-bot:#ffffff; --bubble-me:#f4732a; --bubble-me-text:#fff; --chip:#fff1e6;
+  --font:"Segoe UI","Microsoft YaHei",sans-serif; --head-weight:700; --density:15px;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font-family:var(--font); font-size:var(--density); transition:background .25s,color .25s; }
+.page { max-width:1280px; margin:0 auto; padding:20px 24px 48px; }
+.titlebar { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:6px; }
+.titlebar h1 { font-size:20px; margin:0; font-weight:var(--head-weight); }
+.titlebar .sub { color:var(--muted); font-size:13px; }
+.themes { display:flex; flex-wrap:wrap; gap:10px; margin:14px 0 22px; }
+.theme-btn { border:2px solid var(--border); background:var(--card); color:var(--text); border-radius:var(--btn-radius); padding:10px 18px; font-size:14px; cursor:pointer; display:flex; align-items:center; gap:8px; box-shadow:var(--shadow); }
+.theme-btn .dot { width:14px; height:14px; border-radius:50%; }
+.theme-btn.active { border-color:var(--primary); background:var(--primary-soft); font-weight:600; }
+.cols { display:grid; grid-template-columns:400px 1fr; gap:28px; align-items:start; }
+@media (max-width:980px){ .cols { grid-template-columns:1fr; } }
+.sec-label { font-size:13px; color:var(--muted); margin:0 0 10px; display:flex; align-items:center; gap:8px; }
+.sec-label b { color:var(--text); font-size:14px; }
+.tag-new { background:var(--primary); color:var(--primary-text); font-size:11px; padding:2px 8px; border-radius:999px; }
+/* ========== 手机框 ========== */
+.phone { width:390px; max-width:100%; background:var(--bg); border:1px solid var(--border); border-radius:28px; box-shadow:var(--shadow); overflow:hidden; }
+.phone-head { background:var(--card); border-bottom:1px solid var(--border); padding:14px 16px; font-weight:var(--head-weight); display:flex; justify-content:space-between; align-items:center; }
+.phone-head .who { font-size:12px; color:var(--muted); font-weight:400; }
+.chat { padding:14px 12px; display:flex; flex-direction:column; gap:10px; min-height:430px; }
+.msg { max-width:82%; padding:10px 13px; border-radius:var(--radius); line-height:1.55; box-shadow:var(--shadow); }
+.msg.bot { background:var(--bubble-bot); align-self:flex-start; border-top-left-radius:4px; }
+.msg.me { background:var(--bubble-me); color:var(--bubble-me-text); align-self:flex-end; border-top-right-radius:4px; }
+.msg .photo { width:120px; height:76px; border-radius:8px; background:linear-gradient(135deg,#c9d6e8,#e8eef6); display:flex; align-items:center; justify-content:center; color:#5a6b82; font-size:12px; margin-bottom:6px; }
+[data-theme="c"] .msg .photo { background:linear-gradient(135deg,#2a3644,#1f2937); color:#9aa7b8; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; align-self:flex-start; }
+.chip { background:var(--chip); border:1px solid var(--border); color:var(--text); border-radius:999px; padding:7px 14px; font-size:13px; cursor:pointer; }
+.chip.hot { border-color:var(--primary); color:var(--primary); background:var(--primary-soft); }
+.draft-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:14px; align-self:stretch; box-shadow:var(--shadow); }
+.draft-card h4 { margin:0 0 10px; font-size:14px; display:flex; justify-content:space-between; }
+.draft-card .st { color:var(--muted); font-weight:400; font-size:12px; }
+.kv { display:grid; grid-template-columns:1fr 1fr; gap:8px 14px; font-size:13px; }
+.kv .k { color:var(--muted); font-size:12px; }
+.kv .v { font-weight:600; margin-top:2px; }
+.kv .opt { color:var(--muted); font-weight:400; }
+.big-actions { display:flex; gap:10px; margin-top:12px; }
+.btn { border:none; cursor:pointer; font-size:15px; padding:12px 18px; border-radius:var(--btn-radius); font-family:inherit; }
+.btn.primary { background:var(--primary); color:var(--primary-text); font-weight:600; flex:1; box-shadow:var(--shadow); }
+.btn.ghost { background:transparent; border:1px solid var(--border); color:var(--text); }
+.btn.small { font-size:13px; padding:7px 13px; }
+.btn.danger-ghost { background:transparent; border:1px solid var(--danger); color:var(--danger); }
+.btn:disabled { opacity:.45; cursor:not-allowed; }
+.inputbar { background:var(--card); border-top:1px solid var(--border); padding:10px 12px; display:flex; gap:8px; align-items:center; }
+.inputbar .fake-input { flex:1; background:var(--chip); border-radius:999px; padding:9px 14px; color:var(--muted); font-size:13px; }
+.inputbar .icon { font-size:20px; }
+/* ========== 财务桌面 ========== */
+.desk { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; position:relative; }
+.desk-head { padding:14px 18px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; font-weight:var(--head-weight); }
+.desk-head .who { font-size:12px; color:var(--muted); font-weight:400; }
+.tabs { display:flex; gap:8px; padding:12px 18px 0; flex-wrap:wrap; }
+.tab { padding:8px 16px; border-radius:var(--btn-radius); border:1px solid var(--border); background:transparent; color:var(--muted); font-size:13px; cursor:pointer; }
+.tab.active { background:var(--primary-soft); border-color:var(--primary); color:var(--primary); font-weight:600; }
+.tab .n { font-size:11px; background:var(--chip); border-radius:999px; padding:1px 7px; margin-left:5px; }
+.tab.active .n { background:var(--primary); color:var(--primary-text); }
+.filters { display:flex; gap:10px; padding:12px 18px; flex-wrap:wrap; }
+.filters .f { background:var(--chip); border:1px solid var(--border); border-radius:var(--btn-radius); padding:7px 12px; font-size:12px; color:var(--muted); }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th { text-align:left; color:var(--muted); font-weight:500; padding:9px 14px; border-bottom:1px solid var(--border); font-size:12px; }
+td { padding:11px 14px; border-bottom:1px solid var(--border); }
+.badge { font-size:12px; padding:3px 10px; border-radius:999px; background:var(--chip); color:var(--muted); white-space:nowrap; }
+.badge.pay { background:var(--primary-soft); color:var(--primary); }
+.badge.rev { background:var(--primary-soft); color:var(--primary); }
+.row-actions { display:flex; gap:8px; white-space:nowrap; }
+.hl-row td { background:var(--primary-soft); }
+.callout { margin:12px 18px 16px; padding:10px 14px; border-left:3px solid var(--primary); background:var(--primary-soft); border-radius:0 var(--btn-radius) var(--btn-radius) 0; font-size:12.5px; color:var(--text); }
+/* 确认弹窗（静态演示，可勾选） */
+.modal-zone { padding:0 18px 18px; }
+.modal { border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); background:var(--card); max-width:430px; }
+.modal-head { padding:13px 16px; border-bottom:1px solid var(--border); font-weight:var(--head-weight); display:flex; justify-content:space-between; }
+.modal-head .x { color:var(--muted); }
+.modal-body { padding:14px 16px; }
+.sum { display:flex; gap:14px; flex-wrap:wrap; background:var(--chip); border-radius:var(--btn-radius); padding:10px 12px; font-size:13px; margin-bottom:12px; }
+.sum b { font-size:15px; }
+.check { display:flex; gap:9px; align-items:flex-start; padding:7px 0; font-size:13.5px; cursor:pointer; }
+.check input { width:17px; height:17px; margin-top:1px; accent-color:var(--primary); }
+.modal-note { font-size:12px; color:var(--muted); margin:8px 0 0; }
+.modal-foot { display:flex; gap:10px; justify-content:flex-end; padding:12px 16px; border-top:1px solid var(--border); }
+.foot-note { margin-top:26px; color:var(--muted); font-size:13px; text-align:center; }
+.foot-note b { color:var(--primary); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="titlebar">
+    <h1>UI 风格预览 · 司机垫付费用报销</h1>
+    <span class="sub">同一套页面，四种风格实时切换 · 内含新交互预览（聊天问答提交 / 财务二次确认 / 列表快捷标记）</span>
+  </div>
+  <div class="themes">
+    <button class="theme-btn active" data-t="a"><span class="dot" style="background:#2563eb"></span>A · 商务蓝 清爽</button>
+    <button class="theme-btn" data-t="b"><span class="dot" style="background:#07c160"></span>B · 微信绿 聊天</button>
+    <button class="theme-btn" data-t="c"><span class="dot" style="background:#ffb224"></span>C · 夜间高对比</button>
+    <button class="theme-btn" data-t="d"><span class="dot" style="background:#f4732a"></span>D · 暖橙亲和</button>
+  </div>
+
+  <div class="cols">
+    <section>
+      <p class="sec-label"><b>司机端</b> 聊天问答式引导提交 <span class="tag-new">新交互</span></p>
+      <div class="phone">
+        <div class="phone-head">报销助手 <span class="who">张三</span></div>
+        <div class="chat">
+          <div class="msg me"><div class="photo">票据照片</div>报销一笔高速费</div>
+          <div class="msg bot">已识别：<b>高速费 · 120.00 元 · 2026-12-20</b> ✅<br>还差一项：<b>车牌号</b>是？</div>
+          <div class="chips"><span class="chip hot">京A12345（上次使用）</span><span class="chip">手动输入</span></div>
+          <div class="msg me">京A12345</div>
+          <div class="msg bot">收到！要补充<b>运单号</b>吗？（选填，可跳过）</div>
+          <div class="chips"><span class="chip">跳过</span><span class="chip">输入运单号</span></div>
+          <div class="msg me">跳过</div>
+          <div class="draft-card">
+            <h4>草稿核对 <span class="st">BX20261224-0006</span></h4>
+            <div class="kv">
+              <div><div class="k">费用类型</div><div class="v">高速费</div></div>
+              <div><div class="k">金额</div><div class="v">120.00 元</div></div>
+              <div><div class="k">费用日期</div><div class="v">2026-12-20</div></div>
+              <div><div class="k">车牌号</div><div class="v">京A12345</div></div>
+              <div><div class="k">报销人</div><div class="v">张三</div></div>
+              <div><div class="k">运单号（选填）</div><div class="v opt">未填写</div></div>
+            </div>
+            <div class="big-actions">
+              <button class="btn primary">确认提交</button>
+              <button class="btn ghost">修改</button>
+            </div>
+          </div>
+        </div>
+        <div class="inputbar"><span class="icon">📷</span><div class="fake-input">发消息，或直接发照片…</div><span class="icon">➤</span></div>
+      </div>
+    </section>
+
+    <section>
+      <p class="sec-label"><b>财务端</b> 列表快捷操作 + 敏感操作二次确认 <span class="tag-new">新交互</span></p>
+      <div class="desk">
+        <div class="desk-head">财务审核台 <span class="who">王芳（财务）</span></div>
+        <div class="tabs">
+          <button class="tab">待审核<span class="n">2</span></button>
+          <button class="tab">审核未通过<span class="n">1</span></button>
+          <button class="tab active">待付款<span class="n">1</span></button>
+          <button class="tab">已付款<span class="n">2</span></button>
+        </div>
+        <div class="filters"><span class="f">司机：全部 ▾</span><span class="f">类型：全部 ▾</span><span class="f">费用日期：起 — 止</span></div>
+        <table>
+          <thead><tr><th>单号</th><th>报销人</th><th>类型 / 金额</th><th>费用日期</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr class="hl-row">
+              <td>BX20261224-0003</td><td>李四</td><td>停车费 · 20.00 元</td><td>2026-12-19</td>
+              <td><span class="badge pay">待付款</span></td>
+              <td><div class="row-actions"><button class="btn ghost small">查看</button><button class="btn primary small">标记已付款</button></div></td>
+            </tr>
+            <tr>
+              <td>BX20261224-0001</td><td>张三</td><td>高速费 · 120.00 元</td><td>2026-12-20</td>
+              <td><span class="badge rev">待审核</span></td>
+              <td><div class="row-actions"><button class="btn ghost small">查看</button><button class="btn primary small">通过</button><button class="btn danger-ghost small">退回</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="callout">新增：待付款单在列表「查看」旁直接<b>标记已付款</b>；待审核单可直接<b>通过 / 退回</b>——都会先弹出下方确认框，不必再点进详情页。</div>
+        <div class="modal-zone">
+          <div class="modal">
+            <div class="modal-head">确认审核通过 <span class="x">✕</span></div>
+            <div class="modal-body">
+              <div class="sum"><span>张三</span><span>高速费</span><b>120.00 元</b><span>票据 1 张</span></div>
+              <label class="check"><input type="checkbox" class="cf"> 票据清晰真实，与报销费用一致</label>
+              <label class="check"><input type="checkbox" class="cf"> 金额与票据核对无误</label>
+              <p class="modal-note">两项人工核对全部勾选后，才能确认通过（敏感操作留痕：操作人 + 时间）。</p>
+            </div>
+            <div class="modal-foot"><button class="btn ghost small">取消</button><button class="btn primary small" id="confirmBtn" disabled>确认审核通过</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <p class="foot-note">在聊天里回复 <b>A / B / C / D</b>（或说「A 的配色 + D 的圆角」这类组合），我会按所选风格重做两端 UI，并落地：聊天问答提交、运单号选填、敏感操作二次确认、列表快捷标记。</p>
+</div>
+<script>
+const btns = document.querySelectorAll('.theme-btn');
+btns.forEach(b => b.addEventListener('click', () => {
+  document.documentElement.dataset.theme = b.dataset.t;
+  btns.forEach(x => x.classList.toggle('active', x === b));
+}));
+const checks = document.querySelectorAll('.cf');
+const confirmBtn = document.getElementById('confirmBtn');
+checks.forEach(c => c.addEventListener('change', () => {
+  confirmBtn.disabled = ![...checks].every(x => x.checked);
+}));
+</script>
+</body>
+</html>

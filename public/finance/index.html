@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>财务审核台 - 司机垫付费用报销</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/finance/style.css">
+</head>
+<body>
+<div class="topbar">
+  <h1>财务审核台 · 司机垫付费用报销</h1>
+  <div class="who"><span id="who"></span> <button class="btn secondary small" id="logoutBtn">退出登录</button></div>
+</div>
+<div class="container finance-container">
+  <!-- 列表视图：四个分类 Tab（带计数）+ 组合筛选 + 表格（行内快捷操作，D16） -->
+  <div id="listView">
+    <div class="tabs" id="tabs"></div>
+    <div class="card filter-bar">
+      <div class="filter-item">
+        <label for="fDriver">司机</label>
+        <select id="fDriver"><option value="">全部司机</option></select>
+      </div>
+      <div class="filter-item">
+        <label for="fType">费用类型</label>
+        <select id="fType"><option value="">全部类型</option></select>
+      </div>
+      <div class="filter-item">
+        <label for="fFrom">费用日期从（按费用日期筛选）</label>
+        <input type="date" id="fFrom">
+      </div>
+      <div class="filter-item">
+        <label for="fTo">费用日期至</label>
+        <input type="date" id="fTo">
+      </div>
+      <div class="filter-actions">
+        <button class="btn" id="applyBtn">筛选</button>
+        <button class="btn secondary" id="resetBtn">清空</button>
+      </div>
+    </div>
+    <div class="card table-card">
+      <table>
+        <thead>
+          <tr><th>单号</th><th>报销人</th><th>类型</th><th>金额</th><th>费用日期</th><th>车牌号</th><th>运单号</th><th>更新时间</th><th>状态</th><th>操作</th></tr>
+        </thead>
+        <tbody id="listBody"></tbody>
+      </table>
+      <p class="muted" id="emptyTip" hidden>当前分类暂无报销单</p>
+    </div>
+  </div>
+  <!-- 详情视图：全字段、照片放大、历史倒序、审核/付款操作（敏感操作走 D15 确认弹窗） -->
+  <div id="detailView" hidden></div>
+</div>
+<div id="modalRoot"></div>
+<div id="toast" class="toast" hidden></div>
+<script src="/common.js"></script>
+<script src="/finance/app.js"></script>
+</body>
+</html>

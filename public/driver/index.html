@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>报销助手 - 司机垫付费用报销</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/driver/style.css">
+</head>
+<body class="driver-theme">
+<div class="topbar">
+  <h1>报销助手</h1>
+  <span class="who" id="who"></span>
+</div>
+
+<div class="container driver-container">
+  <!-- 聊天提交视图 -->
+  <section id="view-chat" class="view">
+    <div id="chatLog" class="chat-log" aria-live="polite"></div>
+  </section>
+
+  <!-- 我的报销列表视图 -->
+  <section id="view-list" class="view hidden">
+    <div id="expenseList"></div>
+  </section>
+
+  <!-- 完整编辑 / 重提视图 -->
+  <section id="view-edit" class="view hidden">
+    <div class="card">
+      <div class="edit-head">
+        <span id="editCode" class="code"></span>
+        <span id="editStatus" class="badge"></span>
+      </div>
+      <div id="rejectBox" class="reject-box hidden"></div>
+      <label>费用类型</label>
+      <select id="f-type"><option value="">请选择</option></select>
+      <p class="hint error-text" id="h-type"></p>
+      <label>金额（元）</label>
+      <input id="f-amount" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="如 120">
+      <p class="hint error-text" id="h-amount"></p>
+      <label>费用日期</label>
+      <input id="f-expenseDate" type="date">
+      <p class="hint error-text" id="h-expenseDate"></p>
+      <label>报销人</label>
+      <input id="f-driverName">
+      <p class="hint error-text" id="h-driverName"></p>
+      <label>车牌号</label>
+      <input id="f-plateNo" placeholder="如 京A12345">
+      <p class="hint error-text" id="h-plateNo"></p>
+      <label>运单号（选填）</label>
+      <input id="f-waybillNo" placeholder="如 YD20261220001，可不填">
+      <p class="hint error-text" id="h-waybillNo"></p>
+      <label>票据照片（最多 5 张，点击可放大）</label>
+      <div id="editPhotos" class="photo-grid"></div>
+      <button class="btn secondary small" id="editAddPhotoBtn" type="button">📷 添加照片</button>
+      <input type="file" id="editFiles" class="hidden" accept="image/jpeg,image/png,image/webp" multiple>
+      <p class="hint error-text" id="h-photos"></p>
+      <p class="error-text" id="editErr"></p>
+      <div class="btn-row">
+        <button class="btn secondary" id="saveBtn">保存</button>
+        <button class="btn" id="submitBtn">确认提交</button>
+      </div>
+      <button class="btn ghost block mt" id="editBackBtn">返回</button>
+    </div>
+  </section>
+
+  <!-- 详情视图 -->
+  <section id="view-detail" class="view hidden">
+    <div class="card" id="detailCard"></div>
+    <div class="card">
+      <h3 class="hist-title">历史记录（最新在前）</h3>
+      <div id="historyList"></div>
+    </div>
+    <button class="btn secondary block" id="detailBackBtn">返回列表</button>
+  </section>
+</div>
+
+<!-- 聊天输入栏（仅聊天视图显示） -->
+<div id="inputbar" class="inputbar">
+  <div id="stagedPhotos" class="staged-photos hidden"></div>
+  <div class="inputbar-row">
+    <button class="icon-btn" id="photoBtn" type="button" title="发送票据照片">📷</button>
+    <input type="file" id="fileInput" class="hidden" accept="image/jpeg,image/png,image/webp" multiple>
+    <input id="msgInput" type="text" placeholder="发消息，或直接发照片…" autocomplete="off">
+    <button class="btn send-btn" id="sendBtn" type="button">发送</button>
+  </div>
+</div>
+
+<!-- 底部 Tab 导航 -->
+<nav class="tabbar">
+  <a href="#" id="tab-chat" class="tab active"><span class="tab-ico">💬</span>聊天提交</a>
+  <a href="#" id="tab-list" class="tab"><span class="tab-ico">📋</span>我的报销</a>
+  <a href="/driver/notifications.html" class="tab"><span class="tab-ico">🔔</span>通知</a>
+  <a href="#" id="tab-logout" class="tab"><span class="tab-ico">🚪</span>退出</a>
+</nav>
+
+<div id="toast" class="toast hidden"></div>
+
+<!-- 照片放大（共享 .lightbox） -->
+<div id="lightbox" class="lightbox hidden">
+  <img id="lightboxImg" alt="票据照片放大查看">
+  <div class="lightbox-tip">点击任意处关闭</div>
+</div>
+
+<script src="/common.js"></script>
+<script src="/driver/app.js"></script>
+</body>
+</html>
+
