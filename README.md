@@ -1,4 +1,6 @@
-# 本地 Web 应用
+# 行程账本 · 司机费用报销
+
+本机请看 [DEMO.md](DEMO.md)，运行 start-demo.cmd。以下为独立 PostgreSQL 部署说明。
 
 ## 本地启动
 
@@ -32,7 +34,7 @@ deno task start
 | `LLM_TEXT_MODEL` | 文本模型名 |
 | `LLM_VISION_MODEL` | 支持图片输入的模型名 |
 
-登录后可在「识别验证」输入文本或选择图片。开发时可从 `frontend/src/api.ts` 调用 `recognizeText(message, instructions?)` 和 `recognizeImage(file, instructions?)`。默认结果为包含 `text` 的 JSON 对象。传入 `instructions` 可指定提取字段。缺少配置或调用失败时返回 `null`。
+司机登录后直接填写表单，上传票据即可自动识别。开发时可从 `frontend/src/api.ts` 调用 `recognizeText(message, instructions?)` 和 `recognizeImage(file, instructions?)`。默认结果为包含 `text` 的 JSON 对象。传入 `instructions` 可指定提取字段。缺少配置或调用失败时返回 `null`。
 
 ## 开发与检查
 

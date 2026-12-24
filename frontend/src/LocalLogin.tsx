@@ -1,5 +1,6 @@
+import { Icon } from "./Work.tsx";
 import { type FormEvent, useState } from "react";
-import { describeError, login, type Viewer } from "./api.ts";
+import { describeError, login, portal, type Viewer } from "./api.ts";
 
 export function LocalLogin(
   { notice, onSignedIn }: { notice: string; onSignedIn: (viewer: Viewer) => void },
@@ -32,11 +33,18 @@ export function LocalLogin(
 
   return (
     <section className="panel login" aria-labelledby="login-heading">
-      <h2 id="login-heading">登录</h2>
+      <div className="cover">
+        <span className="logo">
+          <Icon n="brand" />
+        </span>
+        <b>行程账本</b>
+        <h2 id="login-heading">{portal === "finance" ? "财务工作台" : "司机费用报销"}</h2>
+        <p>{portal === "finance" ? "审核凭证，登记付款" : "拍照填单，随时查进度"}</p>
+      </div>
       {notice && <p className="notice" role="status">{notice}</p>}
       <form className="form" onSubmit={signIn}>
         <label>
-          用户名
+          公司账号
           <input
             name="username"
             autoComplete="username"
@@ -61,6 +69,29 @@ export function LocalLogin(
           {pending ? "正在登录…" : "登录"}
         </button>
       </form>
+      <small>本地演示账号</small>
+      <div className="row">
+        {(portal === "finance" ? ["admin"] : portal === "driver" ? ["user"] : ["user", "admin"])
+          .map((u) => (
+            <button
+              type="button"
+              key={u}
+              disabled={pending}
+              onClick={async () => {
+                setPending(true);
+                try {
+                  onSignedIn(await login(u, u + "-local"));
+                } catch (e) {
+                  setError(describeError(e));
+                } finally {
+                  setPending(false);
+                }
+              }}
+            >
+              {u === "admin" ? "财务工作台" : "司机报销"} →
+            </button>
+          ))}
+      </div>
     </section>
   );
 }

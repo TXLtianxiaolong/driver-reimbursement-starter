@@ -1,6 +1,7 @@
 {
   "nodeModulesDir": "none",
   "imports": {
+    "pglite": "npm:@electric-sql/pglite@0.3.14",
     "@db/postgres": "jsr:@db/postgres@0.19.5",
     "@types/react": "npm:@types/react@18.3.12",
     "@types/react-dom": "npm:@types/react-dom@18.3.1",
@@ -17,12 +18,12 @@
   },
   "tasks": {
     "build": "deno bundle --platform browser --minify -o local-dist/assets/app.js frontend/src/main.tsx",
-    "start": "deno run --env-file=.env.local --allow-env --allow-net --allow-read --allow-write --allow-ffi local/server.ts",
+    "start": "deno run --env-file=.env.local --allow-env --allow-net --allow-read --allow-write --allow-ffi --allow-run=node local/server.ts",
     "check": "deno lint && deno check local/server.ts frontend/src/main.tsx"
   },
   "fmt": {
     "lineWidth": 100,
     "exclude": ["**/*.md"]
   },
-  "exclude": ["local-dist", ".local-data"]
+  "exclude": ["local-dist", ".local-data", ".tools", "local/ocr.cjs"]
 }

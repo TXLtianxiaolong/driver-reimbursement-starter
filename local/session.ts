@@ -84,9 +84,14 @@ export async function seedAccounts(): Promise<void> {
   });
 }
 
+function portal(request: Request) {
+  const prefix = new URL(request.url).pathname.split("/")[1];
+  return prefix === "driver" || prefix === "finance" ? prefix : "";
+}
 function sessionTokens(request: Request): string[] {
   const cookies = (request.headers.get("cookie") ?? "").split(";").map((part) => part.trim());
-  return [cookieName, previousCookieName].flatMap((name) => {
+  const scope = portal(request);
+  return (scope ? [cookieName + "_" + scope] : [cookieName, previousCookieName]).flatMap((name) => {
     const prefix = `${name}=`;
     const matches = cookies.filter((part) => part.startsWith(prefix));
     if (matches.length !== 1) return [];
@@ -105,11 +110,16 @@ export async function attachSession(request: Request): Promise<void> {
       where s.token_hash = $1 and s.expires_at > now()`,
     [await hashToken(token)],
   );
-  if (user) requestUsers.set(request, user);
+  const scope = portal(request);
+  if (user && (!scope || user.role === (scope === "finance" ? "admin" : "user"))) {
+    requestUsers.set(request, user);
+  }
 }
 
-function sessionCookie(token: string, ttl: number): string {
-  return `${cookieName}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${ttl}`;
+function sessionCookie(request: Request, token: string, ttl: number): string {
+  const scope = portal(request);
+  const name = scope ? cookieName + "_" + scope : cookieName;
+  return `${name}=${token}; Path=/${scope}; HttpOnly; SameSite=Strict; Max-Age=${ttl}`;
 }
 
 function sessionTtl(): number {
@@ -141,7 +151,7 @@ export function createSessionHandler() {
           previousHashes,
         ]);
       }
-      return json({ user: null }, 200, { "set-cookie": sessionCookie("", 0) });
+      return json({ user: null }, 200, { "set-cookie": sessionCookie(request, "", 0) });
     }
 
     const { username, password } = input;
@@ -165,6 +175,13 @@ export function createSessionHandler() {
     );
     if (!account || !matches) throw new HttpError(401, "账号或密码不正确。");
 
+    const scope = portal(request);
+    if (scope && account.role !== (scope === "finance" ? "admin" : "user")) {
+      throw new HttpError(
+        403,
+        scope === "finance" ? "请使用财务账号登录。" : "请使用司机账号登录。",
+      );
+    }
     const token = hex(crypto.getRandomValues(new Uint8Array(32)));
     const tokenHash = await hashToken(token);
     await db().tx(async (tx) => {
@@ -183,6 +200,6 @@ export function createSessionHandler() {
       displayName: account.displayName,
       role: account.role,
     };
-    return json({ user }, 200, { "set-cookie": sessionCookie(token, ttl) });
+    return json({ user }, 200, { "set-cookie": sessionCookie(request, token, ttl) });
   };
 }

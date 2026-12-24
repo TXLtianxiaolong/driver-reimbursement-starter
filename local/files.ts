@@ -8,10 +8,6 @@ import { currentUser } from "./session.ts";
 const route = "/api/attachments";
 const sizeLimit = 10 * 1024 * 1024;
 const pixelLimit = 40_000_000;
-const formats = new Map([["image/jpeg", "jpeg"], ["image/png", "png"], [
-  "image/webp",
-  "webp",
-]]);
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const privateHeaders = {
   "cache-control": "private, no-store",
@@ -66,10 +62,7 @@ function filenameFrom(request: Request): string {
   return filename;
 }
 
-async function verifyImage(
-  bytes: Uint8Array,
-  expectedFormat: string,
-): Promise<void> {
+async function verifyImage(bytes: Uint8Array): Promise<string> {
   try {
     const image = sharp(Buffer.from(bytes), {
       failOn: "warning",
@@ -77,7 +70,7 @@ async function verifyImage(
     });
     const { format, width, height, pages } = await image.metadata();
     if (
-      format !== expectedFormat || !width || !height ||
+      (format !== "jpeg" && format !== "png" && format !== "webp") || !width || !height ||
       width * height > pixelLimit ||
       (pages ?? 1) !== 1
     ) {
@@ -85,6 +78,7 @@ async function verifyImage(
     }
     // Decode the pixels to check for truncated files with intact headers.
     await image.resize(1, 1).png().toBuffer();
+    return "image/" + format;
   } catch {
     throw new HttpError(415, "图片格式无效或内容不完整，请重新选择图片。");
   }
@@ -101,15 +95,10 @@ async function removeFile(path: string): Promise<void> {
 }
 
 async function upload(request: Request, subject: string): Promise<Response> {
-  const contentType = request.headers.get("content-type")?.trim().toLowerCase() ?? "";
-  const expectedFormat = formats.get(contentType);
-  if (!expectedFormat) {
-    throw new HttpError(415, "请上传 JPEG、PNG 或 WebP 图片。");
-  }
   const filename = filenameFrom(request);
   const bytes = await readBody(request, sizeLimit);
   if (bytes.byteLength === 0) throw new HttpError(400, "图片不能为空。");
-  await verifyImage(bytes, expectedFormat);
+  const contentType = await verifyImage(bytes);
 
   const id = crypto.randomUUID();
   const path = join(uploadDirectory, id);
@@ -153,8 +142,14 @@ async function openAttachment(attachment: Attachment): Promise<Deno.FsFile> {
   throw new HttpError(404, "附件原件不可用。");
 }
 
-async function preview(id: string, subject: string): Promise<Response> {
-  const attachment = await findOwnedAttachment(db(), subject, id);
+async function preview(id: string, subject: string, admin: boolean): Promise<Response> {
+  let attachment = await findOwnedAttachment(db(), subject, id);
+  if (!attachment && admin && uuid.test(id)) {
+    attachment = await db().queryOne<Attachment>(
+      `select id, filename, content_type as "contentType",size from local_attachments where id=$1 and exists(select 1 from claim_events where (snapshot->'files') ? $2)`,
+      [id, id],
+    );
+  }
   if (!attachment) throw new HttpError(404, "附件不存在或无权查看。");
   const encodedName = encodeURIComponent(attachment.filename).replace(
     /['()*]/g,
@@ -173,8 +168,8 @@ async function preview(id: string, subject: string): Promise<Response> {
 
 export async function handleLocalFiles(
   request: Request,
+  path = new URL(request.url).pathname,
 ): Promise<Response | null> {
-  const path = new URL(request.url).pathname;
   if (path !== route && !path.startsWith(`${route}/`)) return null;
   const subject = currentUser(request)?.subject;
   if (!subject) throw new HttpError(401, "请先登录。");
@@ -185,5 +180,5 @@ export async function handleLocalFiles(
   }
   return path === route
     ? await upload(request, subject)
-    : await preview(path.slice(route.length + 1), subject);
+    : await preview(path.slice(route.length + 1), subject, currentUser(request)?.role === "admin");
 }

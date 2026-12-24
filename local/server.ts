@@ -1,3 +1,4 @@
+import { claims } from "./claims.ts";
 import { handleRecognition } from "../backend/recognition.ts";
 import { db } from "./db.ts";
 import { handleLocalFiles, initializeLocalFiles } from "./files.ts";
@@ -21,7 +22,7 @@ async function readBundle(): Promise<Uint8Array<ArrayBuffer>> {
   }
 }
 
-async function main(): Promise<void> {
+export async function makeHandler() {
   const port = Number(Deno.env.get("APP_PORT") ?? "8001");
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error("APP_PORT 应为 1 到 65535 的整数。");
@@ -48,46 +49,49 @@ async function main(): Promise<void> {
   }
 
   const handleSession = createSessionHandler();
-  const server = Deno.serve(
-    { hostname: "127.0.0.1", port, onListen: () => console.log(`本地应用已启动 ${origin}`) },
-    async (request) => {
-      try {
-        const url = new URL(request.url);
-        if (!allowedOrigins.has(url.origin)) return json({ error: "请使用本机应用地址。" }, 403);
-        const path = url.pathname;
-        if (path.startsWith("/api/")) {
-          if (
-            !["GET", "HEAD"].includes(request.method) &&
-            request.headers.get("origin") !== url.origin
-          ) {
-            return json({ error: "请从应用页面提交请求。" }, 403);
-          }
-          await attachSession(request);
-          const response = await handleSession(request, path) ??
-            await handleLocalFiles(request) ??
-            await handleRecognition(request, path);
-          return response ?? json({ error: "接口不存在。" }, 404);
+  return async (request: Request) => {
+    try {
+      const url = new URL(request.url);
+      if (!allowedOrigins.has(url.origin)) return json({ error: "请使用本机应用地址。" }, 403);
+      const path = url.pathname.replace(/^\/(driver|finance)(?=\/api\/)/, "");
+      if (path.startsWith("/api/")) {
+        if (
+          !["GET", "HEAD"].includes(request.method) &&
+          request.headers.get("origin") !== url.origin
+        ) {
+          return json({ error: "请从应用页面提交请求。" }, 403);
         }
-        if (request.method !== "GET" && request.method !== "HEAD") {
-          return json({ error: "请求方法不支持。" }, 405);
-        }
-        if (path !== "/" && path !== "/assets/app.js") return json({ error: "页面不存在。" }, 404);
-        const isPage = path === "/";
-        return new Response(request.method === "HEAD" ? null : isPage ? page : bundle, {
-          headers: {
-            ...staticHeaders,
-            "content-type": isPage ? "text/html; charset=utf-8" : "text/javascript; charset=utf-8",
-          },
-        });
-      } catch (error) {
-        if (error instanceof HttpError) return json({ error: error.message }, error.status);
-        console.error("本地请求失败", {
-          errorType: error instanceof Error ? error.name : typeof error,
-        });
-        return json({ error: "操作暂时失败，请稍后重试。" }, 500);
+        await attachSession(request);
+        const response = await handleSession(request, path) ??
+          await claims(request, path) ?? await handleLocalFiles(request, path) ??
+          await handleRecognition(request, path);
+        return response ?? json({ error: "接口不存在。" }, 404);
       }
-    },
-  );
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        return json({ error: "请求方法不支持。" }, 405);
+      }
+      const isPage = ["/", "/driver", "/driver/", "/finance", "/finance/"].includes(path);
+      if (!isPage && path !== "/assets/app.js") return json({ error: "页面不存在。" }, 404);
+
+      return new Response(request.method === "HEAD" ? null : isPage ? page : bundle, {
+        headers: {
+          ...staticHeaders,
+          "content-type": isPage ? "text/html; charset=utf-8" : "text/javascript; charset=utf-8",
+        },
+      });
+    } catch (error) {
+      if (error instanceof HttpError) return json({ error: error.message }, error.status);
+      console.error("本地请求失败", {
+        errorType: error instanceof Error ? error.name : typeof error,
+      });
+      return json({ error: "操作暂时失败，请稍后重试。" }, 500);
+    }
+  };
+}
+async function main() {
+  const handler = await makeHandler();
+  const port = Number(Deno.env.get("APP_PORT") ?? "8001");
+  const server = Deno.serve({ hostname: "127.0.0.1", port }, handler);
   await server.finished;
   await db().close();
 }
