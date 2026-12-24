@@ -99,3 +99,4 @@ export function uploadAttachment(file: File) {
 export function attachmentUrl(id: string): string {
   return `/api/attachments/${encodeURIComponent(id)}`;
 }
+export { postJson, request };

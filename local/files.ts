@@ -153,8 +153,13 @@ async function openAttachment(attachment: Attachment): Promise<Deno.FsFile> {
   throw new HttpError(404, "附件原件不可用。");
 }
 
-async function preview(id: string, subject: string): Promise<Response> {
-  const attachment = await findOwnedAttachment(db(), subject, id);
+async function preview(id: string, subject: string, admin: boolean): Promise<Response> {
+  const attachment = admin && uuid.test(id)
+    ? await db().queryOne<Attachment>(
+      `select id,filename,content_type as "contentType",size from local_attachments where id=$1 and exists(select 1 from claim_events where snapshot->>'receipt'=$2)`,
+      [id, id],
+    )
+    : await findOwnedAttachment(db(), subject, id);
   if (!attachment) throw new HttpError(404, "附件不存在或无权查看。");
   const encodedName = encodeURIComponent(attachment.filename).replace(
     /['()*]/g,
@@ -185,5 +190,5 @@ export async function handleLocalFiles(
   }
   return path === route
     ? await upload(request, subject)
-    : await preview(path.slice(route.length + 1), subject);
+    : await preview(path.slice(route.length + 1), subject, currentUser(request)?.role === "admin");
 }

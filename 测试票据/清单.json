@@ -1,0 +1,202 @@
+[
+  {
+    "file": "01-高速费-待审核.png",
+    "name": "user",
+    "kind": "高速费",
+    "amount": "86.50",
+    "plate": "沪A·T5821",
+    "day": "2026-12-23",
+    "waybill": "DEMO-20261223-01",
+    "status": "待审核"
+  },
+  {
+    "file": "02-停车费-待审核.png",
+    "name": "user2",
+    "kind": "停车费",
+    "amount": "15.00",
+    "plate": "苏B·K7306",
+    "day": "2026-12-22",
+    "waybill": "DEMO-20261222-02",
+    "status": "待审核"
+  },
+  {
+    "file": "03-油费-待审核.png",
+    "name": "user",
+    "kind": "油费",
+    "amount": "326.48",
+    "plate": "沪A·T5821",
+    "day": "2026-12-21",
+    "waybill": "DEMO-20261221-03",
+    "status": "待审核"
+  },
+  {
+    "file": "04-电费-待审核.png",
+    "name": "user2",
+    "kind": "电费",
+    "amount": "58.20",
+    "plate": "苏B·K7306",
+    "day": "2026-12-20",
+    "waybill": "DEMO-20261220-04",
+    "status": "待审核"
+  },
+  {
+    "file": "05-高速费-审核未通过.png",
+    "name": "user2",
+    "kind": "高速费",
+    "amount": "112.00",
+    "plate": "苏B·K7306",
+    "day": "2026-12-19",
+    "waybill": "DEMO-20261219-05",
+    "status": "审核未通过"
+  },
+  {
+    "file": "06-停车费-审核未通过.png",
+    "name": "user",
+    "kind": "停车费",
+    "amount": "24.00",
+    "plate": "沪A·T5821",
+    "day": "2026-12-18",
+    "waybill": "DEMO-20261218-06",
+    "status": "审核未通过"
+  },
+  {
+    "file": "07-油费-审核未通过.png",
+    "name": "user2",
+    "kind": "油费",
+    "amount": "280.63",
+    "plate": "苏B·K7306",
+    "day": "2026-12-17",
+    "waybill": "DEMO-20261217-07",
+    "status": "审核未通过"
+  },
+  {
+    "file": "08-电费-审核未通过.png",
+    "name": "user",
+    "kind": "电费",
+    "amount": "79.60",
+    "plate": "沪A·T5821",
+    "day": "2026-12-16",
+    "waybill": "DEMO-20261216-08",
+    "status": "审核未通过"
+  },
+  {
+    "file": "09-高速费-待付款.png",
+    "name": "user",
+    "kind": "高速费",
+    "amount": "48.00",
+    "plate": "沪A·T5821",
+    "day": "2026-12-15",
+    "waybill": "DEMO-20261215-09",
+    "status": "待付款"
+  },
+  {
+    "file": "10-停车费-待付款.png",
+    "name": "user2",
+    "kind": "停车费",
+    "amount": "12.00",
+    "plate": "苏B·K7306",
+    "day": "2026-12-14",
+    "waybill": "DEMO-20261214-10",
+    "status": "待付款"
+  },
+  {
+    "file": "11-油费-待付款.png",
+    "name": "user",
+    "kind": "油费",
+    "amount": "365.80",
+    "plate": "沪A·T5821",
+    "day": "2026-12-13",
+    "waybill": "DEMO-20261213-11",
+    "status": "待付款"
+  },
+  {
+    "file": "12-电费-待付款.png",
+    "name": "user2",
+    "kind": "电费",
+    "amount": "46.55",
+    "plate": "苏B·K7306",
+    "day": "2026-12-12",
+    "waybill": "DEMO-20261212-12",
+    "status": "待付款"
+  },
+  {
+    "file": "13-高速费-已付款.png",
+    "name": "user2",
+    "kind": "高速费",
+    "amount": "132.60",
+    "plate": "苏B·K7306",
+    "day": "2026-12-11",
+    "waybill": "DEMO-20261211-13",
+    "status": "已付款"
+  },
+  {
+    "file": "14-停车费-已付款.png",
+    "name": "user",
+    "kind": "停车费",
+    "amount": "30.00",
+    "plate": "沪A·T5821",
+    "day": "2026-12-10",
+    "waybill": "DEMO-20261210-14",
+    "status": "已付款"
+  },
+  {
+    "file": "15-油费-已付款.png",
+    "name": "user2",
+    "kind": "油费",
+    "amount": "410.00",
+    "plate": "苏B·K7306",
+    "day": "2026-12-09",
+    "waybill": "DEMO-20261209-15",
+    "status": "已付款"
+  },
+  {
+    "file": "16-电费-已付款.png",
+    "name": "user",
+    "kind": "电费",
+    "amount": "65.32",
+    "plate": "沪A·T5821",
+    "day": "2026-12-08",
+    "waybill": "DEMO-20261208-16",
+    "status": "已付款"
+  },
+  {
+    "file": "17-高速费-仅供上传.png",
+    "name": "user",
+    "kind": "高速费",
+    "amount": "96.00",
+    "plate": "沪A·T5821",
+    "day": "2026-12-23",
+    "waybill": "DEMO-20261223-17",
+    "status": "仅供上传"
+  },
+  {
+    "file": "18-停车费-仅供上传.png",
+    "name": "user2",
+    "kind": "停车费",
+    "amount": "18.00",
+    "plate": "苏B·K7306",
+    "day": "2026-12-22",
+    "waybill": "DEMO-20261222-18",
+    "status": "仅供上传"
+  },
+  {
+    "file": "19-油费-仅供上传.png",
+    "name": "user",
+    "kind": "油费",
+    "amount": "298.60",
+    "plate": "沪A·T5821",
+    "day": "2026-12-21",
+    "waybill": "DEMO-20261221-19",
+    "status": "仅供上传"
+  },
+  {
+    "file": "20-电费-仅供上传.png",
+    "name": "user2",
+    "kind": "电费",
+    "amount": "72.90",
+    "plate": "苏B·K7306",
+    "day": "2026-12-20",
+    "waybill": "DEMO-20261220-20",
+    "status": "仅供上传"
+  }
+]
