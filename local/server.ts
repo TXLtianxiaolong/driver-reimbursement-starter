@@ -1,4 +1,6 @@
 import { handleRecognition } from "../backend/recognition.ts";
+import { flushNotifications } from "../backend/notifications.ts";
+import { handleReimbursements } from "../backend/reimbursement.ts";
 import { db } from "./db.ts";
 import { handleLocalFiles, initializeLocalFiles } from "./files.ts";
 import { HttpError, json } from "./http.ts";
@@ -48,6 +50,10 @@ async function main(): Promise<void> {
   }
 
   const handleSession = createSessionHandler();
+  await flushNotifications();
+  const notificationTimer = setInterval(() => {
+    void flushNotifications();
+  }, 30_000);
   const server = Deno.serve(
     { hostname: "127.0.0.1", port, onListen: () => console.log(`本地应用已启动 ${origin}`) },
     async (request) => {
@@ -65,6 +71,7 @@ async function main(): Promise<void> {
           await attachSession(request);
           const response = await handleSession(request, path) ??
             await handleLocalFiles(request) ??
+            await handleReimbursements(request, path) ??
             await handleRecognition(request, path);
           return response ?? json({ error: "接口不存在。" }, 404);
         }
@@ -80,7 +87,9 @@ async function main(): Promise<void> {
           },
         });
       } catch (error) {
-        if (error instanceof HttpError) return json({ error: error.message }, error.status);
+        if (error instanceof HttpError) {
+          return json({ error: error.message, ...error.details }, error.status);
+        }
         console.error("本地请求失败", {
           errorType: error instanceof Error ? error.name : typeof error,
         });
@@ -89,6 +98,7 @@ async function main(): Promise<void> {
     },
   );
   await server.finished;
+  clearInterval(notificationTimer);
   await db().close();
 }
 

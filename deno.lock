@@ -10,6 +10,7 @@
     "jsr:@std/path@^1.0.8": "1.1.6",
     "npm:@types/react-dom@18.3.1": "18.3.1",
     "npm:@types/react@18.3.12": "18.3.12",
+    "npm:playwright-core@1.58.2": "1.58.2",
     "npm:react-dom@18.3.1": "18.3.1_react@18.3.1",
     "npm:react@18.3.1": "18.3.1",
     "npm:sharp@0.34.5": "0.34.5"
@@ -274,6 +275,11 @@
       "bin": true,
       "tarball": "https://registry.npmmirror.com/loose-envify/-/loose-envify-1.4.0.tgz"
     },
+    "playwright-core@1.58.2": {
+      "integrity": "sha512-yZkEtftgwS8CsfYo7nm0KE8jsvm6i/PTgVtB8DL726wNf6H2IMsDuxCpJj59KDaxCtSnrWan2AeDqM7JBaultg==",
+      "bin": true,
+      "tarball": "https://registry.npmmirror.com/playwright-core/-/playwright-core-1.58.2.tgz"
+    },
     "react-dom@18.3.1_react@18.3.1": {
       "integrity": "sha512-5m4nQKp+rZRb09LNH59GM4BxTh9251/ylbKIbpe7TpGxfJ+9kv6BLkLBXIjjspbgbnIBNqlI23tRnTWT0snUIw==",
       "dependencies": [
@@ -348,6 +354,7 @@
       "jsr:@db/postgres@0.19.5",
       "npm:@types/react-dom@18.3.1",
       "npm:@types/react@18.3.12",
+      "npm:playwright-core@1.58.2",
       "npm:react-dom@18.3.1",
       "npm:react@18.3.1",
       "npm:sharp@0.34.5"

@@ -32,7 +32,7 @@ deno task start
 | `LLM_TEXT_MODEL` | 文本模型名 |
 | `LLM_VISION_MODEL` | 支持图片输入的模型名 |
 
-登录后可在「识别验证」输入文本或选择图片。开发时可从 `frontend/src/api.ts` 调用 `recognizeText(message, instructions?)` 和 `recognizeImage(file, instructions?)`。默认结果为包含 `text` 的 JSON 对象。传入 `instructions` 可指定提取字段。缺少配置或调用失败时返回 `null`。
+登录后展开页面底部「识别验证（开发工具）」可输入文本或选择图片。开发时可从 `frontend/src/api.ts` 调用 `recognizeText(message, instructions?)` 和 `recognizeImage(file, instructions?)`。默认结果为包含 `text` 的 JSON 对象。传入 `instructions` 可指定提取字段。缺少配置或调用失败时返回 `null`。报销页面本身的手动填写、上传、审核与付款流程不调用模型。
 
 ## 开发与检查
 
@@ -45,3 +45,27 @@ deno test --allow-env backend/model_test.ts
 ```
 
 代码协作约定见 [AGENTS.md](AGENTS.md)。
+
+## 报销 API 集成测试
+
+将环境变量 `TEST_DATABASE_URL` 指向本机专用 PostgreSQL 测试库，测试账号需要创建 schema 的权限。在仓库根目录运行以下命令。
+
+```sh
+deno task build
+deno run -A tests/reimbursement.integration.js
+```
+
+脚本使用随机 schema、临时附件目录和本机端口，结束时清理。整批回滚测试会故意让第二笔写入失败，预期服务端会输出一次 `PostgresError`。
+
+## 报销浏览器端到端回归（阶段 4–6）
+
+需要本机 Playwright 浏览器（已缓存 Chromium 时可直接运行），以及本机 `TEST_DATABASE_URL`：
+
+```sh
+deno task build
+TEST_DATABASE_URL=postgres://postgres@127.0.0.1:5432/postgres?sslmode=disable deno run -A tests/reimbursement.browser.ts
+```
+
+脚本通过 `playwright-core` 驱动真实 Chromium，使用随机 schema、临时附件和独立本机端口。司机 A、司机 B、财务分别登录，验证手动提交、重复提醒、并发冲突、驳回重提、付款、账号隔离、通知和时间线。聊天流程还覆盖图文冲突、逐笔核对、共享票据、组合筛选及识别失败后的手动补录。
+
+测试通过应用的文字和图片识别接口调用本机模拟模型服务，不使用真实模型密钥。测试会模拟一次图片识别服务返回 503。结束时清理测试 schema 与临时文件，关键截图输出到 `test-results/stage56/`。

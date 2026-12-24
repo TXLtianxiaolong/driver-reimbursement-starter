@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import sharp from "sharp";
 import { db, type Tx } from "./db.ts";
 import { HttpError, json, readBody } from "./http.ts";
-import { currentUser } from "./session.ts";
+import { currentUser, type LocalUser, requireUser } from "./session.ts";
 
 const route = "/api/attachments";
 const sizeLimit = 10 * 1024 * 1024;
@@ -50,6 +50,26 @@ export function findOwnedAttachment(
        from local_attachments where id = $1 and owner_subject = $2`,
     [id, subject],
   );
+}
+
+export function findReadableAttachment(
+  connection: Tx,
+  user: LocalUser,
+  id: string,
+): Promise<Attachment | null> {
+  if (!uuid.test(id)) return Promise.resolve(null);
+  if (user.role === "admin") {
+    return connection.queryOne<Attachment>(
+      `select a.id, a.filename, a.content_type as "contentType", a.size
+         from local_attachments a
+        where a.id = $1
+          and exists (
+            select 1 from reimbursement_attachments ra where ra.attachment_id = a.id
+          )`,
+      [id],
+    );
+  }
+  return findOwnedAttachment(connection, user.subject, id);
 }
 
 function filenameFrom(request: Request): string {
@@ -153,8 +173,8 @@ async function openAttachment(attachment: Attachment): Promise<Deno.FsFile> {
   throw new HttpError(404, "附件原件不可用。");
 }
 
-async function preview(id: string, subject: string): Promise<Response> {
-  const attachment = await findOwnedAttachment(db(), subject, id);
+async function preview(id: string, user: LocalUser): Promise<Response> {
+  const attachment = await findReadableAttachment(db(), user, id);
   if (!attachment) throw new HttpError(404, "附件不存在或无权查看。");
   const encodedName = encodeURIComponent(attachment.filename).replace(
     /['()*]/g,
@@ -185,5 +205,5 @@ export async function handleLocalFiles(
   }
   return path === route
     ? await upload(request, subject)
-    : await preview(path.slice(route.length + 1), subject);
+    : await preview(path.slice(route.length + 1), requireUser(request));
 }
