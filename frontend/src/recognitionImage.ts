@@ -1,5 +1,5 @@
 export const recognitionImageTypes = ["image/jpeg", "image/png", "image/webp"];
-const sourceImageLimit = 10 * 1024 * 1024;
+export const sourceImageLimit = 10 * 1024 * 1024;
 const modelImageLimit = 700 * 1024;
 const initialImageEdge = 2400;
 

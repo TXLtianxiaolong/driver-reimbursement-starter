@@ -23,7 +23,7 @@ type ModelPurpose = "text" | "vision";
 
 interface ModelOptions {
   readEnvironment?: (name: string) => string | undefined;
-  fetch?: typeof globalThis.fetch;
+  fetch?: (url: string, options: RequestInit) => Promise<Response>;
   timeoutMs?: number;
 }
 

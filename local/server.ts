@@ -1,4 +1,5 @@
 import { handleRecognition } from "../backend/recognition.ts";
+import { handleClaims } from "./claims.ts";
 import { db } from "./db.ts";
 import { handleLocalFiles, initializeLocalFiles } from "./files.ts";
 import { HttpError, json } from "./http.ts";
@@ -28,6 +29,11 @@ async function main(): Promise<void> {
   }
   const origin = `http://127.0.0.1:${port}`;
   const allowedOrigins = new Set([origin, `http://localhost:${port}`]);
+  const publicOrigin = Deno.env.get("APP_PUBLIC_ORIGIN")?.trim();
+  const publicUrl = publicOrigin ? URL.parse(publicOrigin) : null;
+  if (publicOrigin && (publicUrl?.protocol !== "https:" || publicUrl.origin !== publicOrigin)) {
+    throw new Error("APP_PUBLIC_ORIGIN 必须是 HTTPS 源地址，且末尾不带斜杠。");
+  }
   const [page, bundle] = await Promise.all([
     Deno.readFile(new URL("../frontend/index.html", import.meta.url)),
     readBundle(),
@@ -53,17 +59,24 @@ async function main(): Promise<void> {
     async (request) => {
       try {
         const url = new URL(request.url);
-        if (!allowedOrigins.has(url.origin)) return json({ error: "请使用本机应用地址。" }, 403);
+        const expectedOrigin = publicUrl && request.headers.get("host") === publicUrl.host
+          ? publicUrl.origin
+          : allowedOrigins.has(url.origin) &&
+              allowedOrigins.has(`http://${request.headers.get("host")}`)
+          ? url.origin
+          : null;
+        if (!expectedOrigin) return json({ error: "请使用配置的应用地址。" }, 403);
         const path = url.pathname;
         if (path.startsWith("/api/")) {
           if (
             !["GET", "HEAD"].includes(request.method) &&
-            request.headers.get("origin") !== url.origin
+            request.headers.get("origin") !== expectedOrigin
           ) {
             return json({ error: "请从应用页面提交请求。" }, 403);
           }
           await attachSession(request);
           const response = await handleSession(request, path) ??
+            await handleClaims(request, url) ??
             await handleLocalFiles(request) ??
             await handleRecognition(request, path);
           return response ?? json({ error: "接口不存在。" }, 404);

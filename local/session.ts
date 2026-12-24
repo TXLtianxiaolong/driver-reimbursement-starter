@@ -57,6 +57,9 @@ async function passwordHash(password: string, salt: string): Promise<string> {
 }
 
 export async function seedAccounts(): Promise<void> {
+  if (Deno.env.get("APP_SEED_TEST_ACCOUNTS") === "0" || Deno.env.get("APP_PUBLIC_ORIGIN")) {
+    return;
+  }
   const includeSecondUser = Deno.env.get("APP_SEED_SECOND_USER") === "1";
   await db().tx(async (tx) => {
     await tx.query("select pg_advisory_xact_lock(1279417681, 2)");
@@ -108,8 +111,9 @@ export async function attachSession(request: Request): Promise<void> {
   if (user) requestUsers.set(request, user);
 }
 
-function sessionCookie(token: string, ttl: number): string {
-  return `${cookieName}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${ttl}`;
+function sessionCookie(token: string, ttl: number, request: Request): string {
+  const secure = request.headers.get("origin")?.startsWith("https://") ? "; Secure" : "";
+  return `${cookieName}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${ttl}${secure}`;
 }
 
 function sessionTtl(): number {
@@ -141,7 +145,7 @@ export function createSessionHandler() {
           previousHashes,
         ]);
       }
-      return json({ user: null }, 200, { "set-cookie": sessionCookie("", 0) });
+      return json({ user: null }, 200, { "set-cookie": sessionCookie("", 0, request) });
     }
 
     const { username, password } = input;
@@ -183,6 +187,6 @@ export function createSessionHandler() {
       displayName: account.displayName,
       role: account.role,
     };
-    return json({ user }, 200, { "set-cookie": sessionCookie(token, ttl) });
+    return json({ user }, 200, { "set-cookie": sessionCookie(token, ttl, request) });
   };
 }
