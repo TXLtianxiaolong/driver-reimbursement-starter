@@ -1,3 +1,4 @@
+import { handleClaims } from "./claims.ts";
 import { handleRecognition } from "../backend/recognition.ts";
 import { db } from "./db.ts";
 import { handleLocalFiles, initializeLocalFiles } from "./files.ts";
@@ -64,7 +65,7 @@ async function main(): Promise<void> {
           }
           await attachSession(request);
           const response = await handleSession(request, path) ??
-            await handleLocalFiles(request) ??
+            await handleClaims(request, path) ?? await handleLocalFiles(request) ??
             await handleRecognition(request, path);
           return response ?? json({ error: "接口不存在。" }, 404);
         }
